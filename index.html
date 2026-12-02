@@ -20,7 +20,7 @@ TYPE   : Grenze Gotisch (lettrage gothique de la cathédrale) pour les titres + 
 */
 :root{color-scheme:light dark;
   --bg:#fbf8f4;--card:#ffffff;--ink:#1f1915;--muted:#6c6158;--line:#eee5da;--soft:#fdf1e0;
-  --red:#a3122f;--red2:#7e0d23;--fir:#14503a;--gold:#eaa938;--food:#d0661a;--bonus:#2d5c9c;--nav:64px}
+  --red:#a3122f;--red2:#7e0d23;--fir:#14503a;--gold:#eaa938;--food:#d0661a;--bonus:#2d5c9c;--bar:#7a3b8f;--nav:64px}
 @media (prefers-color-scheme:dark){:root{
   --bg:#15110f;--card:#211b18;--ink:#f4eee7;--muted:#b9ada2;--line:#3a312b;--soft:#2a2118;
   --red2:#e0516b;--fir:#2f8a64;--bonus:#7ea8e6}}
@@ -73,10 +73,40 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .btn.go{background:var(--fir);border-color:var(--fir);color:#fff}
 .btn svg{width:16px;height:16px}
 .items{display:grid;gap:8px}
-.item{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%}
+.item{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:left;width:100%;cursor:pointer}
+.add{float:right;margin:0 0 4px 8px;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:12px;font-weight:800;color:var(--red2)}
+.search{width:100%;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:16px Figtree,sans-serif;margin:10px 0}
+.hscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll .chip{flex:none}
+.chip.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* Planning */
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+.days button{border:0;background:none;border-radius:10px;min-height:54px;font-weight:800;font-size:15px;line-height:1.15;color:var(--muted)}
+.days button small{display:block;font-weight:600;font-size:12px}
+.days button.on{background:var(--red);color:#fff}
+.slot{margin-bottom:14px}
+.slot h3{font-family:"Grenze Gotisch",Georgia,serif;font-size:22px;margin:0 0 6px;color:var(--fir)}
+.pl{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 6px 4px 0;margin-bottom:6px}
+.pl.ok .pt-t{text-decoration:line-through;opacity:.55}
+.pl input[type=checkbox]{width:22px;height:22px;margin:auto;accent-color:var(--fir)}
+.pt-t{font-weight:700;font-size:15px;line-height:1.3}
+.pt-m{font-size:13px;color:var(--muted)}
+.pt-m button{border:0;background:none;padding:0;color:var(--bonus);font-weight:700;font-size:13px;text-decoration:underline}
+.pl .x{width:40px;height:40px;border:0;background:none;font-size:20px;color:var(--muted)}
+.form{background:var(--soft);border-radius:16px;padding:12px;display:grid;gap:8px;margin:6px 0 14px}
+.form input{height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:16px Figtree,sans-serif;width:100%}
+.form .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.modal{position:fixed;inset:0;z-index:3000;background:rgba(20,10,10,.45);display:grid;align-items:end}
+.modal .box{background:var(--card);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-width:640px;width:100%;margin:auto auto 0}
+.modal h3{margin:0 0 4px;font-size:18px}
+/* Filtres de la carte */
+.mchips{position:absolute;z-index:620;left:0;right:0;top:calc(env(safe-area-inset-top) + 82px);padding:0 10px}
+.mchips .chip{box-shadow:0 2px 8px rgba(0,0,0,.18);min-height:36px;font-size:13px}
 .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff}
 .ic svg{width:18px;height:18px}
-.ic.market{background:var(--fir)}.ic.food{background:var(--food)}.ic.bonus{background:var(--bonus)}
+.ic.market{background:var(--fir)}.ic.food{background:var(--food)}.ic.bonus{background:var(--bonus)}.ic.bar{background:var(--bar)}
 .it-t{font-weight:800;font-size:15px;line-height:1.25}
 .it-m{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .it-d{font-size:13px;font-weight:700;color:var(--red2);white-space:nowrap}
@@ -106,7 +136,7 @@ nav.tabs .mapbtn.on span.b{background:var(--fir)}
 .hud .k{font-size:12px;opacity:.85}
 .hud b{display:block;font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hud .d{font-size:14px;font-weight:700;color:var(--gold)}
-.fabs{position:absolute;z-index:600;right:10px;top:calc(env(safe-area-inset-top) + 90px);display:grid;gap:8px}
+.fabs{position:absolute;z-index:600;right:10px;top:calc(env(safe-area-inset-top) + 132px);display:grid;gap:8px}
 .fab{width:48px;height:48px;border-radius:14px;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .fab svg{width:24px;height:24px}
 .fab.on{background:var(--red);color:#fff}
@@ -116,7 +146,7 @@ nav.tabs .mapbtn.on span.b{background:var(--fir)}
 .sheet-h:before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
 .sheet-h b{font-size:16px}.sheet-h span{font-size:13px;color:var(--muted)}
 .sheet-l{overflow:auto;padding:0 12px 12px;display:grid;gap:8px;align-content:start}
-.banner{position:absolute;z-index:640;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 86px);margin:auto;max-width:480px;background:var(--card);border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none}
+.banner{position:absolute;z-index:640;left:10px;right:70px;top:calc(env(safe-area-inset-top) + 132px);margin:auto;max-width:480px;background:var(--card);border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none}
 .banner.show{display:block}
 .toast{position:fixed;z-index:2000;left:12px;right:12px;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 12px);max-width:520px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-weight:600;font-size:15px;transform:translateY(20px);opacity:0;transition:.25s;pointer-events:none}
 .toast.show{transform:none;opacity:1}
@@ -128,7 +158,32 @@ nav.tabs .mapbtn.on span.b{background:var(--fir)}
 .me .pt{position:absolute;left:21px;top:21px;width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(26,115,232,.2)}
 .leaflet-popup-content{font:14px/1.45 Figtree,sans-serif;margin:12px 14px}
 .leaflet-container a.leaflet-popup-close-button{width:32px;height:32px;font-size:22px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Finitions */
+.hero{background:radial-gradient(120% 90% at 85% 0%,#c21a3d 0%,var(--red) 55%,#8a0e28 100%)}
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.75;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx,20px),260px,0);opacity:0}}
+.pill{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.16);font-size:14px;font-weight:700;backdrop-filter:blur(4px)}
+.pill:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+h2{position:relative;padding-bottom:12px}
+h2:after{content:"";position:absolute;left:0;bottom:0;width:120px;height:8px;background:radial-gradient(circle,var(--gold) 2.5px,transparent 3px) 0 0/16px 8px,radial-gradient(circle,var(--red) 2.5px,transparent 3px) 8px 0/16px 8px}
+nav.tabs{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
+nav.tabs button{position:relative}
+nav.tabs button.on:not(.mapbtn):after{content:"";position:absolute;top:4px;width:28px;height:3px;border-radius:2px;background:var(--red2)}
+.item{transition:transform .12s ease,box-shadow .12s ease;box-shadow:0 1px 2px rgba(60,20,20,.04)}
+.item:active{transform:scale(.985)}
+.ic{width:38px;height:38px;border-radius:12px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.item{grid-template-columns:38px 1fr}
+.btn{transition:transform .12s ease}.btn:active{transform:scale(.96)}
+.group{display:flex;align-items:center;gap:8px;margin:16px 0 4px;font-weight:800;font-size:15px}
+.group .n{font-weight:600;color:var(--muted);font-size:13px}
+.slot h3{display:flex;align-items:center;gap:8px}
+.slot h3 .n{font:600 13px Figtree,sans-serif;color:var(--muted)}
+.slot h3 .sun{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--soft);font:800 13px Figtree,sans-serif;color:var(--red2)}
+.modal{animation:fade .2s ease}.modal .box{animation:up .25s ease}
+@keyframes fade{from{opacity:0}}@keyframes up{from{transform:translateY(40px)}}
+.card,.summary{animation:up .35s ease}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.snow{display:none}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -144,12 +199,17 @@ nav.tabs .mapbtn.on span.b{background:var(--fir)}
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path stroke="currentColor" stroke-width="2.2" d="M12 1v4M12 19v4M1 12h4M19 12h4"/></symbol>
   <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M12 5l3 7h-6z"/><path fill="currentColor" opacity=".35" d="M12 19l-3-7h6z"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-glass" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M6 3h12l-1.2 7.5a4.9 4.9 0 0 1-9.6 0zM12 15v6M8 21h8"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M3 10h18M8 3v4M16 3v4"/><circle cx="8.5" cy="15" r="1.5" fill="currentColor"/><circle cx="15.5" cy="15" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3h14v4H5zM5 10h14v4H5zM5 17h14v4H5z" opacity=".9"/></symbol>
   <symbol id="house" viewBox="0 0 40 70"><path fill="currentColor" d="M0 30 20 0 40 30V70H0z"/><path fill="none" stroke="#3b1a10" stroke-width="2.2" d="M0 30H40M0 48H40M8 30V70M32 30V70M8 30 32 48M32 30 8 48M20 8V30"/><rect x="14" y="54" width="12" height="9" fill="#f9d77e"/><rect x="15" y="16" width="10" height="8" fill="#f9d77e"/><path fill="#fff" d="M20 0 0 30h5L20 7l15 23h5z"/></symbol>
 </svg>
 
 <header class="hero" id="hero">
   <h1>Strasbourg, Noël 2026</h1>
+  <div class="snow" id="snow" aria-hidden="true"></div>
   <p>Notre parcours, les marchés de Noël et les bonnes tables, dans la poche.</p>
+  <span class="pill" id="count"></span>
   <svg viewBox="0 0 400 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <path d="M0 22 Q50 34 100 22 T200 22 T300 22 T400 22" fill="none" stroke="#5a0a1a" stroke-width="1.5"/>
     <g fill="#eaa938"><circle cx="25" cy="27" r="3"/><circle cx="75" cy="27" r="3" fill="#fff"/><circle cx="125" cy="27" r="3"/><circle cx="175" cy="27" r="3" fill="#7fd1a6"/><circle cx="225" cy="27" r="3"/><circle cx="275" cy="27" r="3" fill="#fff"/><circle cx="325" cy="27" r="3"/><circle cx="375" cy="27" r="3" fill="#7fd1a6"/></g>
@@ -194,6 +254,7 @@ nav.tabs .mapbtn.on span.b{background:var(--fir)}
       <div><span class="k" id="hudK">Prochaine étape</span><b id="hudName">…</b><span class="d" id="hudDist">Recherche de votre position…</span></div>
       <button id="tNext" aria-label="Étape suivante">›</button>
     </div>
+    <div class="mchips"><div class="hscroll" id="mCats"></div></div>
     <div class="fabs">
       <button class="fab on" id="fFollow" aria-label="Me suivre"><svg><use href="#i-target"/></svg></button>
       <button class="fab" id="fCompass" aria-label="Boussole"><svg><use href="#i-compass"/></svg></button>
@@ -205,16 +266,30 @@ nav.tabs .mapbtn.on span.b{background:var(--fir)}
     </div>
   </section>
 
-  <section id="v-marches" class="wrap" hidden>
-    <h2>Les marchés de Noël</h2>
-    <p class="small">Du 27 novembre au 24 décembre 2026, tous les jours de 11 h 30 à 21 h. Touchez un marché pour vous y guider.</p>
-    <div class="items" id="lMarches"></div>
+  <section id="v-adresses" class="wrap" hidden>
+    <h2>Nos adresses</h2>
+    <p class="small">Touchez une adresse pour vous y guider, ou « + Planning » pour la placer dans votre journée. Les adresses « conseillé » sont celles qu'on vous a recommandées ; les autres sont bien notées et sans prix fous. En décembre, réservez.</p>
+    <div class="hscroll" id="aCats"></div>
+    <input class="search" id="aSearch" type="search" placeholder="Chercher : choucroute, bière, Petite France…" aria-label="Chercher une adresse">
+    <div class="items" id="aList"></div>
   </section>
 
-  <section id="v-manger" class="wrap" hidden>
-    <h2>Où manger</h2>
-    <p class="small">Les adresses « conseillé » sont celles qu'on vous a recommandées ; les autres sont des suggestions. En décembre, réservez.</p>
-    <div class="items" id="lManger"></div>
+  <section id="v-planning" class="wrap" hidden>
+    <h2>Notre planning</h2>
+    <p class="small">Pour chaque jour, ajoutez vos envies du matin au soir. Tout reste enregistré sur ce téléphone ; « Envoyer le planning » donne un lien à partager avec la famille.</p>
+    <div class="days" id="days"></div>
+    <div id="slots"></div>
+    <div class="form">
+      <b>Ajouter une activité</b>
+      <input id="fText" type="text" placeholder="Ex. : vin chaud au Christkindelsmärik" aria-label="Activité">
+      <div class="two"><select id="fSlot" aria-label="Moment"></select><select id="fPlace" aria-label="Lieu (facultatif)"></select></div>
+      <button class="btn go" id="fAdd" style="justify-content:center">Ajouter à ce jour</button>
+    </div>
+    <div class="row-btns">
+      <button class="btn" id="pIdeas">Remplir avec nos idées</button>
+      <button class="btn" id="pShare">Envoyer le planning</button>
+      <button class="btn" id="pClear">Vider ce jour</button>
+    </div>
   </section>
 
   <section id="v-infos" class="wrap info" hidden>
@@ -223,6 +298,8 @@ nav.tabs .mapbtn.on span.b{background:var(--fir)}
     <p><b>Nouveautés 2026 :</b> patinoire dans la cour du Palais Rohan (8 €, 7 € moins de 12 ans, gants obligatoires 5 €), nouvelle arche du Christkindelsmärik, façade de l'Hôtel de Ville par Victor Weinsanto, installations de feu de la Compagnie Carabosse en Petite France.</p>
     <p><b>Tram :</b> pendant le marché, les arrêts Broglie, Langstross-Grand'Rue et Alt Winmärik ne sont pas desservis. L'hôtel est à côté de l'arrêt Ancienne Synagogue-Les Halles.</p>
     <p><b>La carte en direct :</b> ouvrez l'onglet Carte, acceptez la localisation. Le trajet à pied vers la prochaine étape se dessine, et les lieux sympas sur le chemin s'affichent en bas avec leur côté (à gauche, à droite…). Le téléphone vibre quand vous passez à moins de 60 m d'un lieu. Le bouton boussole oriente la flèche dans le sens où vous regardez.</p>
+    <p><b>Le planning :</b> dans l'onglet Planning, ajoutez vos activités du samedi, du dimanche et du lundi, ou partez de nos idées. Chaque téléphone garde son planning ; « Envoyer le planning » crée un lien qui le recopie sur le téléphone de celui qui l'ouvre.</p>
+    <p><b>Marchés de quartier pendant votre séjour :</b> Hautepierre (du 6 au 9 décembre, tram A ou D) et les créateurs de la Semencerie au Port du Rhin (après-midi des 6 et 7 décembre, à confirmer). Ils sont dans les Adresses, marqués « hors centre ».</p>
     <ul>
       <li>Places Cathédrale et Broglie bondées l'après-midi et le samedi : y aller dès 11 h 30.</li>
       <li>Horloge astronomique : défilé à 12 h 30, billets à acheter le matin.</li>
@@ -235,12 +312,22 @@ nav.tabs .mapbtn.on span.b{background:var(--fir)}
 
 <nav class="tabs" id="tabs">
   <button data-v="parcours" class="on"><svg><use href="#i-route"/></svg>Parcours</button>
-  <button data-v="marches"><svg><use href="#i-star"/></svg>Marchés</button>
+  <button data-v="adresses"><svg><use href="#i-star"/></svg>Adresses</button>
   <button data-v="carte" class="mapbtn"><span class="b"><svg><use href="#i-map"/></svg></span>Carte</button>
-  <button data-v="manger"><svg><use href="#i-food"/></svg>Manger</button>
+  <button data-v="planning"><svg><use href="#i-cal"/></svg>Planning</button>
   <button data-v="infos"><svg><use href="#i-info"/></svg>Infos</button>
 </nav>
 <div class="toast" id="toast"></div>
+<div class="modal" id="mAdd" hidden><div class="box">
+  <h3 id="mAddT">Ajouter au planning</h3><p class="small" id="mAddW"></p>
+  <span class="lbl">Quel jour ?</span><div class="days" id="mDays" style="margin:0"></div>
+  <span class="lbl">Quel moment ?</span><div class="chips" id="mSlots"></div>
+  <div class="row-btns" style="margin-top:14px"><button class="btn go" id="mAddOk">Ajouter</button><button class="btn" id="mAddNo">Annuler</button></div>
+</div></div>
+<div class="modal" id="mImp" hidden><div class="box">
+  <h3>Planning reçu</h3><p class="small" id="mImpTxt"></p>
+  <div class="row-btns"><button class="btn go" id="mImpOk">Remplacer le mien</button><button class="btn" id="mImpNo">Garder le mien</button></div>
+</div></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
@@ -251,7 +338,7 @@ const HOTEL = {id:"hotel", n:"H", name:"Hôtel ibis Centre Halles", where:"1 rue
 const TRAIL = [
   [1,"Ponts Couverts",48.5799,7.7379,"Trois ponts du XIIIe siècle gardés par des tours défensives ; leurs toitures de bois ont disparu au XVIIIe siècle."],
   [2,"Église Saint-Thomas",48.5797,7.7449,"Église protestante commencée à la fin du XIIe siècle, qui abrite le mausolée du maréchal de Saxe."],
-  [3,"Place Gutenberg",48.5807,7.7486,"Place animée ornée de la statue de Gutenberg par David d'Angers, à deux pas de la cathédrale."],
+  [3,"Place Gutenberg",48.5809,7.7483,"Place animée ornée de la statue de Gutenberg par David d'Angers, à deux pas de la cathédrale."],
   [4,"Musée alsacien",48.5793,7.7517,"Ouvert en 1907, il présente plus de 5 000 objets et des intérieurs alsaciens reconstitués."],
   [5,"Cathédrale Notre-Dame",48.5819,7.7510,"Chef-d'œuvre gothique en grès rose des Vosges, dont la flèche fut achevée en 1439."],
   [6,"Palais Rohan",48.5811,7.7526,"Bâti de 1732 à 1742 pour les cardinaux et princes-évêques de Rohan."],
@@ -273,8 +360,10 @@ const PLACES = [
   {cat:"market",name:"Les Irréductibles Petits Producteurs d'Alsace",where:"Square Louise-Weiss",lat:48.5816,lng:7.7398,desc:"Producteurs locaux et Village de l'Avent : contes, ateliers et concerts gratuits pour les enfants."},
   {cat:"market",name:"Le marché OFF",where:"Place Grimmeissen",lat:48.5822,lng:7.7415,warn:"position approx.",desc:"Le marché alternatif (créateurs, solidaire, seconde main) fête ses 10 ans. Petit et moins bondé."},
   {cat:"market",name:"Marché de la République",where:"Place de la République",lat:48.5876,lng:7.7552,warn:"à confirmer",desc:"Annoncé par la Ville du 4 au 20 décembre 2026, en dehors du circuit principal."},
+  {cat:"market",name:"Marché de Noël de Hautepierre",where:"Place André-Maurois (tram A ou D)",lat:48.5935,lng:7.6960,warn:"hors centre",desc:"Petit marché de quartier, du dimanche 6 au mercredi 9 décembre 2026 (après-midi et début de soirée). À 25 min en tram : seulement si l'envie vous prend."},
+  {cat:"market",name:"Marché de créateurs de la Semencerie",where:"CRIC, 2 rue de la Coopérative, Port du Rhin",lat:48.5745,lng:7.7960,warn:"à confirmer",desc:"Créateurs, expo et buvette les après-midi de week-end (6 et 7 décembre annoncés). Tram D, arrêt Port du Rhin."},
   // Restaurants
-  {cat:"food",name:"La Fignette",where:"Petite France · 5 rue de la Vignette (à confirmer)",lat:48.5814,lng:7.7422,conseil:1,addr:"La Fignette, Strasbourg",desc:"Tartes flambées au feu de bois. Certaines fiches la disent fermée le samedi : appeler le 03 88 32 91 82."},
+  {cat:"food",name:"La Fignette",where:"Petite France · 5 rue de la Vignette (à confirmer)",lat:48.5814,lng:7.7422,conseil:1,addr:"La Fignette, Strasbourg",desc:"Tartes flambées au feu de bois, choucroute, fleischnacka. Les guides donnent aussi une adresse 15 rue du Vieux-Marché-aux-Vins : appeler le 03 88 32 91 82 pour être sûrs."},
   {cat:"food",name:"Chez Tante Liesel",where:"Petite France · 4 rue des Dentelles",lat:48.5808,lng:7.7426,conseil:1,addr:"Chez Tante Liesel, 4 rue des Dentelles, Strasbourg",desc:"Cuisine alsacienne traditionnelle, cadre chaleureux. Souvent complet : réserver. Horaires variables selon les fiches."},
   {cat:"food",name:"Le Petit Faubourg",where:"2 rue du Faubourg-de-Saverne",lat:48.5861,lng:7.7381,conseil:1,addr:"Le Petit Faubourg, 2 rue du Faubourg de Saverne, Strasbourg",desc:"À 3 minutes de l'hôtel : idéal pour le premier ou le dernier soir. Menu enfant. 03 88 13 63 30."},
   {cat:"food",name:"Maison des Tanneurs",where:"42 rue du Bain-aux-Plantes",lat:48.5807,lng:7.7417,desc:"Choucroute dans une maison de 1572 au bord de l'eau. Pour un repas qui compte."},
@@ -285,9 +374,26 @@ const PLACES = [
   {cat:"food",name:"Winstub Le Clou",where:"3 rue du Chaudron",lat:48.5839,lng:7.7500,desc:"Petite winstub chaleureuse près de la place Broglie. Réserver."},
   {cat:"food",name:"Au Pont Corbeau",where:"21 quai Saint-Nicolas",lat:48.5795,lng:7.7504,desc:"Winstub réputée face au Musée alsacien. Souvent fermée le samedi : vérifier."},
   {cat:"food",name:"Flam's",where:"29 rue des Frères",lat:48.5823,lng:7.7530,desc:"Tartes flambées à volonté, rapide et économique : parfait avec des enfants affamés."},
-  {cat:"food",name:"Bistrot et Chocolat",where:"8 rue de la Râpe",lat:48.5814,lng:7.7522,desc:"Pause chocolat chaud épais et pâtisseries."},
-  {cat:"food",name:"Christian",where:"12 rue Mercière",lat:48.5815,lng:7.7494,desc:"Pâtissier-chocolatier historique, salon de thé avec vue sur la cathédrale."},
+  {cat:"food",name:"Le Tire-Bouchon",where:"5 rue des Tailleurs-de-Pierre",lat:48.5825,lng:7.7497,desc:"Winstub dans une maison du XVIe siècle près de la cathédrale, ambiance conviviale. Fleischkiechle, baeckeoffe, jarret. Environ 22-35 €."},
+  {cat:"food",name:"La Vieille Enseigne",where:"9 rue des Tonneliers",lat:48.5803,lng:7.7478,desc:"Winstub décorée de dessins de Tomi Ungerer. Bouchées à la reine, choucroute aux 7 viandes. Plats 21-29 €."},
+  {cat:"food",name:"La Cruche (Zuem Winkuewele)",where:"4 rue des Tonneliers",lat:48.5801,lng:7.7482,desc:"Petite winstub à carte courte, jarret braisé au pinot noir. Plats 19-26 €."},
+  {cat:"food",name:"Le Saint-Sépulcre",where:"15 rue des Orfèvres",lat:48.5830,lng:7.7503,desc:"Winstub à l'ancienne dans la rue la plus décorée de Noël. Jambon en croûte, ribs (repple). Plats 19-24 €."},
+  {cat:"food",name:"Le Finkstuebel",where:"26 rue Finkwiller",lat:48.5786,lng:7.7440,desc:"Maison à colombages au calme, près de la Petite France. Käseknepfle, plats plus originaux. Un peu plus cher (35-50 €)."},
+  {cat:"food",name:"Brasserie Météor",where:"10 rue du 22-Novembre",lat:48.5831,lng:7.7432,desc:"Bierstub : 13 bières pression, tartes flambées, knacks, planchettes. De 9 à 25 € : idéal pour un repas simple."},
+  {cat:"food",name:"La Binchstub",where:"6 rue du Tonnelet-Rouge (place du Marché-Gayot)",lat:48.5826,lng:7.7534,desc:"Tartes flambées (11-16 €) servies tard le soir, sur la petite place la plus cosy du centre. Deux autres adresses : impasse de l'Écrevisse et rue des Orphelins."},
+  {cat:"food",name:"Mama Bubbele",where:"2 quai des Bateliers",lat:48.5800,lng:7.7531,desc:"Tartes flambées à pâte maison et farines bio, options végé et sans gluten. 11-17 €, au bord de l'Ill."},
   {cat:"food",name:"Mireille Oster",where:"14 rue des Dentelles",lat:48.5810,lng:7.7428,desc:"Pain d'épices artisanal avec dégustation : petit cadeau à rapporter."},
+  // Bars et cafés
+  {cat:"bar",name:"Bistrot et Chocolat",where:"8 rue de la Râpe",lat:48.5814,lng:7.7522,desc:"Pause chocolat chaud épais et pâtisseries, entre la cathédrale et le Palais Rohan."},
+  {cat:"bar",name:"Christian",where:"12 rue Mercière",lat:48.5815,lng:7.7494,desc:"Pâtissier-chocolatier historique, salon de thé avec vue sur la cathédrale."},
+  {cat:"bar",name:"Micro-brasserie La Lanterne",where:"5 rue de la Lanterne",lat:48.5815,lng:7.7468,desc:"Bières brassées sur place (dont une alsacienne), tarte flambée, fléchettes et jeux de société."},
+  {cat:"bar",name:"Le Grincheux",where:"27 rue du Vieux-Marché-aux-Vins",lat:48.5846,lng:7.7437,desc:"Bar à bières chaleureux sur deux niveaux, grand choix de bières artisanales."},
+  {cat:"bar",name:"La Mandragore",where:"1 rue de la Grange",lat:48.5849,lng:7.7465,desc:"Bar original près de Kléber : décor de cabinet de curiosités, musique rock."},
+  {cat:"bar",name:"Académie de la Bière",where:"29 rue des Juifs (aussi 17 rue Adolphe-Seyboth)",lat:48.5837,lng:7.7516,desc:"Plus de 100 bières d'Alsace et d'ailleurs, burgers et tartes flambées. Pratique avant ou après la cathédrale."},
+  {cat:"bar",name:"Le Délirium Café",where:"5 quai de Paris",lat:48.5856,lng:7.7421,desc:"Juste à côté de l'hôtel : très grand choix de bières. Bruyant quand c'est plein."},
+  {cat:"bar",name:"Le Garde Fou",where:"8 rue du Faubourg-National",lat:48.5823,lng:7.7376,desc:"Cave voûtée avec pétanque en intérieur et bières artisanales françaises à prix doux. Une bonne surprise en famille."},
+  {cat:"bar",name:"Brasserie Le Tigre",where:"5 rue du Faubourg-National",lat:48.5822,lng:7.7381,desc:"Dix bières alsaciennes pression, bières brassées sur place, tartes flambées au four à bois. Un peu plus cher."},
+  {cat:"bar",name:"L'Artichaut",where:"56 Grand'Rue",lat:48.5813,lng:7.7432,desc:"Plus de 20 bières pression, tartes flambées maison, billard. Sur la route de la Petite France."},
   // Bonus
   {cat:"bonus",name:"Barrage Vauban",where:"Terrasse panoramique",lat:48.5794,lng:7.7362,desc:"Terrasse gratuite sur le toit : la meilleure vue sur les Ponts Couverts et la Petite France."},
   {cat:"bonus",name:"Quartier de la Petite France",where:"Rue du Bain-aux-Plantes",lat:48.5806,lng:7.7420,desc:"Colombages et canaux : à voir de jour puis de nuit (illuminations et feu)."},
@@ -297,9 +403,19 @@ const PLACES = [
   {cat:"bonus",name:"Batorama",where:"Embarcadère du Palais Rohan",lat:48.5804,lng:7.7530,desc:"Promenade en bateau d'environ 1 h 15 sur l'Ill, au chaud."},
   {cat:"bonus",name:"Façade de la Maison Kammerzell",where:"Place de la Cathédrale",lat:48.5821,lng:7.7502,desc:"Bois sculpté du XVe siècle, à photographier."},
   {cat:"bonus",name:"Le Grand Sapin",where:"Place Kléber",lat:48.5836,lng:7.7457,desc:"Le grand sapin décoré : à voir illuminé en fin de journée."},
+  {cat:"bonus",name:"Musée de l'Œuvre Notre-Dame",where:"3 place du Château",lat:48.5812,lng:7.7518,desc:"Les vraies statues et vitraux de la cathédrale, dans une maison médiévale. Fermé le mardi."},
+  {cat:"bonus",name:"Rues des Orfèvres et du Maroquin",where:"Autour de la cathédrale",lat:48.5829,lng:7.7504,desc:"Les façades les plus décorées de Noël : guirlandes, ours, sapins géants au-dessus des vitrines. Top pour les photos."},
+  {cat:"bonus",name:"Place du Marché-Gayot",where:"Derrière la cathédrale",lat:48.5826,lng:7.7532,desc:"Petite place pavée entourée de bars et de restos, très agréable le soir."},
+  {cat:"bonus",name:"Quai des Bateliers",where:"Rive de l'Ill",lat:48.5797,lng:7.7536,desc:"Promenade au bord de l'eau avec la plus belle vue sur la cathédrale et le Palais Rohan illuminés."},
+  {cat:"bonus",name:"Pont du Corbeau et Ancienne Douane",where:"Quai Saint-Nicolas",lat:48.5798,lng:7.7498,desc:"Joli coin entre le Musée alsacien et la cathédrale, vue sur les maisons du bord de l'Ill."},
+  {cat:"bonus",name:"Église Saint-Pierre-le-Jeune",where:"Place Saint-Pierre-le-Jeune",lat:48.5852,lng:7.7470,desc:"Église aux fresques médiévales et au cloître, souvent ignorée des touristes. Entrée libre."},
+  {cat:"bonus",name:"Façade de l'Hôtel de Ville",where:"Place Broglie",lat:48.5851,lng:7.7501,desc:"Décor de Noël 2026 imaginé par le créateur Victor Weinsanto, face au Christkindelsmärik."},
+  {cat:"bonus",name:"Vidéomapping « Céleste »",where:"Temple-Neuf",lat:48.5826,lng:7.7477,desc:"Projection lumineuse sur la façade du Temple-Neuf à la nuit tombée."},
+  {cat:"bonus",name:"Parc de l'Orangerie",where:"À 25 min à pied de la place de la République",lat:48.5925,lng:7.7745,desc:"Grand parc avec cigognes et petit zoo gratuit, idéal pour une pause au calme le lundi."},
 ];
 PLACES.forEach((p,i) => p.id = "p"+i);
-const CATS = {market:{label:"Marchés",hex:"#14503a",icon:"i-star"}, food:{label:"Manger",hex:"#d0661a",icon:"i-food"}, bonus:{label:"À voir",hex:"#2d5c9c",icon:"i-eye"}};
+const CATS = {market:{label:"Marchés",hex:"#14503a",icon:"i-star"}, food:{label:"Manger",hex:"#d0661a",icon:"i-food"},
+  bar:{label:"Bars et cafés",hex:"#7a3b8f",icon:"i-glass"}, bonus:{label:"À voir",hex:"#2d5c9c",icon:"i-eye"}};
 const BYID = {}; [HOTEL,...TRAIL,...PLACES].forEach(p => BYID[p.id] = p);
 
 // ================= Outils =================
@@ -336,9 +452,10 @@ function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("sh
 // ================= État =================
 const S = {
   start: load("start","hotel"), dir: load("dir",1), radius: load("radius",300),
-  cats: load("cats",{market:true,food:true,bonus:true}), done: load("done",[]), view: "parcours",
+  cats: Object.assign({market:true,food:true,bar:true,bonus:true}, load("cats",{})), done: load("done",[]), view: "parcours",
+  trail: load("trail", true), aCat: "all", day: load("day","sam"), plan: load("plan", {sam:[],dim:[],lun:[]}),
 };
-function save(){ ["start","dir","radius","cats","done"].forEach(k => put(k, S[k])); }
+function save(){ ["start","dir","radius","cats","done","trail","day","plan"].forEach(k => put(k, S[k])); }
 
 // Étapes dans l'ordre de marche, à partir du départ choisi
 function sequence(){
@@ -351,10 +468,11 @@ function sequence(){
 // ================= Vue Parcours =================
 const icon = c => `<span class="ic ${c}"><svg><use href="#${CATS[c].icon}"/></svg></span>`;
 function itemHtml(p, right){
-  return `<button class="item" data-go="${p.id}">${icon(p.cat)}<span>
+  return `<div class="item" role="button" tabindex="0" data-go="${p.id}">${icon(p.cat)}<span>
+    <button class="add" data-add="${p.id}" aria-label="Ajouter ${esc(p.name)} au planning">+ Planning</button>
     <span class="it-t">${esc(p.name)}${p.conseil?'<span class="tag reco">conseillé</span>':""}${p.warn?`<span class="tag warn">${esc(p.warn)}</span>`:""}</span>
     <span class="it-m"><span class="it-d">${right}</span> · ${esc(p.where)}</span>
-    <span class="it-m" style="display:block">${esc(p.desc)}</span></span></button>`;
+    <span class="it-m">${esc(p.desc)}</span></span></div>`;
 }
 function renderParcours(){
   $("#start").value = S.start;
@@ -390,10 +508,83 @@ function renderParcours(){
   $("#summary").innerHTML = `<b>${nT} étapes</b> dans ce sens, environ <b>${fmt(total)}</b> (${mins(total)} min de marche sans les arrêts), puis ${fmt(back)} pour rentrer. <b>${nM} marchés de Noël</b> sur le chemin.`;
   save();
 }
-function renderLists(){
+// ================= Vue Adresses =================
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function renderAdresses(){
+  const tabs = [["all","Tout"], ...Object.entries(CATS).map(([k,c]) => [k,c.label])];
+  $("#aCats").innerHTML = tabs.map(([k,l]) => `<button class="chip ${S.aCat===k?"sel":""}" data-acat="${k}">${k!=="all"?`<span class="dot" style="background:${CATS[k].hex}"></span>`:""}${l}</button>`).join("");
+  const q = norm($("#aSearch").value.trim());
   const near = p => { let b=null,bd=Infinity; TRAIL.forEach(s=>{const d=distM(s,p); if(d<bd){bd=d;b=s;}}); return `près de l'étape ${b.n} · ${fmt(walk(bd))}`; };
-  $("#lMarches").innerHTML = PLACES.filter(p=>p.cat==="market").map(p => itemHtml(p, near(p))).join("");
-  $("#lManger").innerHTML = PLACES.filter(p=>p.cat==="food").sort((a,b)=>(b.conseil||0)-(a.conseil||0)).map(p => itemHtml(p, near(p) + ` · hôtel ${fmt(walk(distM(HOTEL,p)))}`)).join("");
+  const order = {market:0, food:1, bar:2, bonus:3};
+  const list = PLACES.filter(p => (S.aCat==="all" || p.cat===S.aCat) && (!q || norm(p.name+" "+p.where+" "+p.desc).includes(q)))
+    .sort((a,b) => order[a.cat]-order[b.cat] || (b.conseil||0)-(a.conseil||0));
+  if (!list.length){ $("#aList").innerHTML = `<div class="empty">Aucune adresse ne correspond.</div>`; return; }
+  $("#aList").innerHTML = Object.keys(CATS).map(k => { const g = list.filter(p => p.cat === k); if (!g.length) return "";
+    return `<div class="group">${icon(k)}${CATS[k].label} <span class="n">${g.length}</span></div>` + g.map(p => itemHtml(p, near(p))).join(""); }).join("");
+}
+
+// ================= Planning =================
+const DAYS = [["sam","Samedi","5 déc."],["dim","Dimanche","6 déc."],["lun","Lundi","7 déc."]];
+const SLOTS = [["matin","Matin"],["midi","Midi"],["aprem","Après-midi"],["soir","Soir"]];
+const IDEAS = {
+  sam:[["matin","Arrivée, bagages à l'hôtel","hotel"],["midi","Déjeuner simple près de l'hôtel","Le Petit Faubourg"],["aprem","Petite France, Ponts Couverts et Barrage Vauban (étapes 1-2)","Barrage Vauban"],["aprem","Marché de la Petite France et producteurs du square Louise-Weiss","La Petite France"],["soir","Illuminations et spectacle de feu en Petite France","Quartier de la Petite France"],["soir","Dîner chez Tante Liesel (réserver)","Chez Tante Liesel"]],
+  dim:[["matin","Cathédrale et son marché, tôt avant la foule","Autour de la Cathédrale"],["midi","Horloge astronomique (12 h 30, billets le matin)","Horloge astronomique"],["midi","Déjeuner en winstub","Le Tire-Bouchon"],["aprem","World City Trail : étapes 3 à 7","t3"],["aprem","Patinoire du Palais Rohan","Patinoire du Palais Rohan"],["soir","Christkindelsmärik et façade de l'Hôtel de Ville","Christkindelsmärik"],["soir","Tartes flambées place du Marché-Gayot","La Binchstub"]],
+  lun:[["matin","Plateforme de la cathédrale (moins de monde en semaine)","Plateforme de la cathédrale"],["matin","Musée alsacien","t4"],["midi","Tartes flambées à La Fignette","La Fignette"],["aprem","Étapes 8 à 10 : Opéra, République, Saint-Paul","t8"],["aprem","Promenade en bateau","Batorama"],["soir","Dernier vin chaud, Quai des Bateliers illuminé","Quai des Bateliers"]],
+};
+const refId = r => BYID[r] ? r : ((PLACES.find(p => p.name === r) || {}).id || "");
+let pDay = S.day, mAddId = null, mDay = S.day, mSlot = "aprem";
+const uid = () => Math.random().toString(36).slice(2,9);
+function placeById(id){ return BYID[id] || null; }
+function renderPlanning(){
+  if (!S.plan[pDay]) S.plan[pDay] = [];
+  $("#days").innerHTML = DAYS.map(([k,l,d]) => `<button data-day="${k}" class="${pDay===k?"on":""}">${l}<small>${d} · ${(S.plan[k]||[]).length} activité${(S.plan[k]||[]).length>1?"s":""}</small></button>`).join("");
+  const items = S.plan[pDay];
+  $("#slots").innerHTML = SLOTS.map(([k,l]) => {
+    const it = items.filter(x => x.slot === k);
+    return `<div class="slot"><h3><span class="sun">${SLOTS.findIndex(s=>s[0]===k)+1}</span>${l} <span class="n">${it.length?it.length:""}</span></h3>${it.length ? it.map(x => { const p = placeById(x.place);
+      return `<div class="pl ${x.ok?"ok":""}"><input type="checkbox" data-pok="${x.id}" ${x.ok?"checked":""} aria-label="Fait">
+        <div><div class="pt-t">${esc(x.text)}</div>${p?`<div class="pt-m">${esc(p.name)} · <button data-go="${p.id}">voir sur la carte</button></div>`:""}</div>
+        <button class="x" data-pdel="${x.id}" aria-label="Supprimer">×</button></div>`; }).join("") : `<div class="empty">Rien de prévu.</div>`}</div>`;
+  }).join("");
+  save();
+}
+function addPlan(day, slot, text, place){
+  (S.plan[day] = S.plan[day] || []).push({id:uid(), slot, text, place:place||"", ok:false});
+  save(); renderPlanning();
+}
+function openAdd(id){
+  const p = placeById(id); if (!p) return;
+  mAddId = id; mDay = pDay;
+  mSlot = p.cat==="food" ? "midi" : p.cat==="bar" ? "soir" : "aprem";
+  $("#mAddT").textContent = "Ajouter : " + p.name; $("#mAddW").textContent = p.where || "";
+  renderAddModal(); $("#mAdd").hidden = false;
+}
+function renderAddModal(){
+  $("#mDays").innerHTML = DAYS.map(([k,l,d]) => `<button data-mday="${k}" class="${mDay===k?"on":""}">${l}<small>${d}</small></button>`).join("");
+  $("#mSlots").innerHTML = SLOTS.map(([k,l]) => `<button class="chip ${mSlot===k?"sel":""}" data-mslot="${k}">${l}</button>`).join("");
+}
+// Partage : le planning voyage dans le lien (#plan=…)
+const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))));
+async function sharePlan(){
+  const slim = {}; Object.keys(S.plan).forEach(d => slim[d] = S.plan[d].map(x => [x.slot, x.text, x.place]));
+  const url = location.origin + location.pathname + "#plan=" + enc(slim);
+  try { if (navigator.share){ await navigator.share({title:"Notre planning à Strasbourg", url}); return; } } catch(e){ if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(url); toast("Lien copié : collez-le dans votre conversation familiale."); }
+  catch(e){ prompt("Copiez ce lien :", url); }
+}
+let pending = null;
+function checkImport(){
+  const m = location.hash.match(/^#plan=([\w-]+)$/); if (!m) return;
+  try {
+    const slim = dec(m[1]); const plan = {sam:[],dim:[],lun:[]};
+    Object.keys(plan).forEach(d => (slim[d]||[]).forEach(a => { if (Array.isArray(a) && SLOTS.some(s => s[0]===a[0])) plan[d].push({id:uid(), slot:a[0], text:String(a[1]).slice(0,200), place:BYID[a[2]]?a[2]:"", ok:false}); }));
+    pending = plan;
+    const n = Object.values(plan).reduce((t,a) => t + a.length, 0);
+    $("#mImpTxt").textContent = `Ce lien contient un planning de ${n} activités (samedi ${plan.sam.length}, dimanche ${plan.dim.length}, lundi ${plan.lun.length}). Voulez-vous remplacer celui de ce téléphone ?`;
+    $("#mImp").hidden = false;
+  } catch(e){ toast("Ce lien de planning est illisible."); }
+  history.replaceState(null, "", location.pathname);
 }
 
 // ================= Carte =================
@@ -403,22 +594,34 @@ let compassOn = false, compassH = null, compassAt = 0, wake = null;
 const alerted = new Set(), mk = {}, layers = {};
 const pinIcon = (bg, inner, size) => L.divIcon({className:"", html:`<div class="pin" style="background:${bg};width:${size}px;height:${size}px">${inner}</div>`, iconSize:[size,size], iconAnchor:[size/2,size/2], popupAnchor:[0,-size/2]});
 function popup(p){ return `<b>${esc(p.name)}</b><br><span class="small">${esc(p.where)}</span><br>${esc(p.desc)}<br>
-  <button class="btn go" style="margin-top:8px" data-go="${p.id}">Y aller</button> <a class="btn" style="margin-top:8px" href="${gmaps(p)}" target="_blank" rel="noopener">Google Maps</a>`; }
+  <span class="acts" style="margin:8px 0 0"><button class="btn go" data-go="${p.id}">Y aller</button>${p.cat?`<button class="btn" data-add="${p.id}">+ Planning</button>`:""}<a class="btn" href="${gmaps(p)}" target="_blank" rel="noopener">Maps</a></span>`; }
 function initMap(){
   if (map) return;
   map = L.map("map", {zoomControl:false}).setView([48.5835,7.7480], 15);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     {maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-  L.polyline(TRAIL.map(s=>[s.lat,s.lng]), {color:"#a3122f", weight:4, opacity:.45, dashArray:"6 8"}).addTo(map);
+  layers.trail = L.layerGroup().addTo(map);
+  L.polyline(TRAIL.map(s=>[s.lat,s.lng]), {color:"#a3122f", weight:4, opacity:.45, dashArray:"6 8"}).addTo(layers.trail);
   mk.hotel = L.marker([HOTEL.lat,HOTEL.lng], {icon:pinIcon("#a3122f","H",32), zIndexOffset:800}).bindPopup(popup(HOTEL)).addTo(map);
-  TRAIL.forEach(s => mk[s.id] = L.marker([s.lat,s.lng], {icon:pinIcon("#1f1915", s.n, 30), zIndexOffset:700}).bindPopup(popup(s)).addTo(map));
+  TRAIL.forEach(s => mk[s.id] = L.marker([s.lat,s.lng], {icon:pinIcon("#1f1915", s.n, 30), zIndexOffset:700}).bindPopup(popup(s)).addTo(layers.trail));
   Object.keys(CATS).forEach(c => layers[c] = L.layerGroup().addTo(map));
   PLACES.forEach(p => mk[p.id] = L.marker([p.lat,p.lng], {icon:pinIcon(CATS[p.cat].hex, `<svg><use href="#${CATS[p.cat].icon}"/></svg>`, 26)}).bindPopup(popup(p)).addTo(layers[p.cat]));
   map.on("dragstart", () => setFollow(false));
   // Leaflet bloque la remontée des clics dans les bulles : on branche « Y aller » ici
-  map.on("popupopen", e => e.popup.getElement().querySelectorAll("[data-go]").forEach(b => b.onclick = ev => { ev.stopPropagation(); goTo(b.dataset.go); }));
+  map.on("popupopen", e => {
+    const el = e.popup.getElement();
+    el.querySelectorAll("[data-go]").forEach(b => b.onclick = ev => { ev.stopPropagation(); goTo(b.dataset.go); });
+    el.querySelectorAll("[data-add]").forEach(b => b.onclick = ev => { ev.stopPropagation(); openAdd(b.dataset.add); });
+  });
 }
-function syncLayers(){ if (!map) return; Object.keys(layers).forEach(c => S.cats[c] ? map.addLayer(layers[c]) : map.removeLayer(layers[c])); }
+function renderMapChips(){
+  const chip = (k, on, color, label) => `<button class="chip ${on?"":"off"}" data-mcat="${k}" aria-pressed="${on}"><span class="dot" style="background:${color}"></span>${label}</button>`;
+  $("#mCats").innerHTML = chip("trail", S.trail, "#1f1915", "Étapes") + Object.entries(CATS).map(([k,c]) => chip(k, !!S.cats[k], c.hex, c.label)).join("");
+}
+function syncLayers(){
+  renderMapChips(); if (!map) return;
+  Object.keys(layers).forEach(c => (c === "trail" ? S.trail : S.cats[c]) ? map.addLayer(layers[c]) : map.removeLayer(layers[c]));
+}
 function setFollow(v){ follow = v; $("#fFollow").classList.toggle("on", v); if (v && me) map.setView([me.lat,me.lng], Math.max(map.getZoom(),17)); }
 function banner(msg){ const b=$("#banner"); b.innerHTML=msg; b.classList.toggle("show", !!msg); }
 
@@ -559,7 +762,9 @@ async function toggleCompass(){
 // ================= Navigation =================
 function show(v){
   S.view = v;
-  ["parcours","carte","marches","manger","infos"].forEach(x => $("#v-"+x).hidden = x !== v);
+  ["parcours","carte","adresses","planning","infos"].forEach(x => $("#v-"+x).hidden = x !== v);
+  if (v === "adresses") renderAdresses();
+  if (v === "planning") renderPlanning();
   $("#hero").hidden = v === "carte";
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   if (v === "carte"){
@@ -588,7 +793,50 @@ $("#tNext").addEventListener("click", () => stepTarget(1));
 $("#fFollow").addEventListener("click", () => { if (!me){ toast("Position pas encore trouvée…"); startGps(); return; } setFollow(true); });
 $("#fCompass").addEventListener("click", toggleCompass);
 $("#sheetH").addEventListener("click", () => $("#sheet").classList.toggle("open"));
+// Filtres (carte, adresses) et planning
+$("#mCats").addEventListener("click", e => { const b = e.target.closest("[data-mcat]"); if (!b) return; const k = b.dataset.mcat;
+  if (k === "trail") S.trail = !S.trail; else S.cats[k] = !S.cats[k];
+  syncLayers(); renderParcours(); updateNearby(); });
+$("#aCats").addEventListener("click", e => { const b = e.target.closest("[data-acat]"); if (!b) return; S.aCat = b.dataset.acat; renderAdresses(); });
+$("#aSearch").addEventListener("input", renderAdresses);
+$("#days").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (!b) return; pDay = S.day = b.dataset.day; renderPlanning(); });
+$("#slots").addEventListener("change", e => { const c = e.target.closest("[data-pok]"); if (!c) return; const x = S.plan[pDay].find(i => i.id === c.dataset.pok); if (x){ x.ok = c.checked; renderPlanning(); } });
+$("#slots").addEventListener("click", e => { const b = e.target.closest("[data-pdel]"); if (!b) return; S.plan[pDay] = S.plan[pDay].filter(i => i.id !== b.dataset.pdel); renderPlanning(); });
+$("#fSlot").innerHTML = SLOTS.map(([k,l]) => `<option value="${k}">${l}</option>`).join("");
+$("#fPlace").innerHTML = `<option value="">Lieu (facultatif)</option><option value="hotel">Hôtel</option>` +
+  TRAIL.map(s => `<option value="${s.id}">Étape ${s.n} · ${esc(s.name)}</option>`).join("") +
+  Object.entries(CATS).map(([k,c]) => `<optgroup label="${c.label}">` + PLACES.filter(p => p.cat===k).map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("") + `</optgroup>`).join("");
+$("#fPlace").addEventListener("change", e => { const p = BYID[e.target.value]; if (p && !$("#fText").value.trim()) $("#fText").value = p.name; });
+$("#fAdd").addEventListener("click", () => {
+  const t = $("#fText").value.trim(), pl = $("#fPlace").value;
+  if (!t && !pl){ toast("Écrivez une activité ou choisissez un lieu."); return; }
+  addPlan(pDay, $("#fSlot").value, t || BYID[pl].name, pl);
+  $("#fText").value = ""; $("#fPlace").value = ""; toast("Ajouté au planning.");
+});
+$("#pIdeas").addEventListener("click", () => {
+  const have = new Set(S.plan[pDay].map(x => x.text));
+  IDEAS[pDay].forEach(([slot, text, ref]) => { if (!have.has(text)) S.plan[pDay].push({id:uid(), slot, text, place:refId(ref), ok:false}); });
+  renderPlanning(); toast("Idées ajoutées : supprimez ce qui ne vous tente pas.");
+});
+$("#pShare").addEventListener("click", sharePlan);
+let clearArm = 0;
+$("#pClear").addEventListener("click", () => {
+  if (Date.now() - clearArm > 3000){ clearArm = Date.now(); $("#pClear").textContent = "Sûr ? Toucher encore"; setTimeout(() => $("#pClear").textContent = "Vider ce jour", 3000); return; }
+  S.plan[pDay] = []; clearArm = 0; $("#pClear").textContent = "Vider ce jour"; renderPlanning();
+});
+$("#mDays").addEventListener("click", e => { const b = e.target.closest("[data-mday]"); if (b){ mDay = b.dataset.mday; renderAddModal(); } });
+$("#mSlots").addEventListener("click", e => { const b = e.target.closest("[data-mslot]"); if (b){ mSlot = b.dataset.mslot; renderAddModal(); } });
+$("#mAddOk").addEventListener("click", () => { const p = BYID[mAddId]; addPlan(mDay, mSlot, p.name, p.id); $("#mAdd").hidden = true;
+  toast(`${p.name} ajouté : ${DAYS.find(d=>d[0]===mDay)[1]}, ${SLOTS.find(s=>s[0]===mSlot)[1].toLowerCase()}.`); });
+$("#mAddNo").addEventListener("click", () => $("#mAdd").hidden = true);
+$("#mAdd").addEventListener("click", e => { if (e.target.id === "mAdd") $("#mAdd").hidden = true; });
+$("#mImpOk").addEventListener("click", () => { S.plan = pending; pending = null; $("#mImp").hidden = true; save(); show("planning"); toast("Planning importé."); });
+$("#mImpNo").addEventListener("click", () => { pending = null; $("#mImp").hidden = true; });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches(".item[data-go]")) goTo(e.target.dataset.go); });
+
 document.addEventListener("click", e => {
+  const a = e.target.closest("[data-add]");
+  if (a){ e.stopPropagation(); openAdd(a.dataset.add); return; }
   const d = e.target.closest("[data-done]");
   if (d){ const k = d.dataset.done; S.done = S.done.includes(k) ? S.done.filter(x => x!==k) : [...S.done, k]; renderParcours(); return; }
   const g = e.target.closest("[data-go]");
@@ -599,7 +847,13 @@ setInterval(() => { if (S.view === "carte" && me) updateNearby(); }, 4000);
 
 $("#radius").value = S.radius;
 if (!BYID[S.start]) S.start = "hotel";
-renderParcours(); renderLists();
+// Neige et compte à rebours
+$("#snow").innerHTML = Array.from({length:22}, (_,i) => `<i style="left:${(i*4.7+3)%100}%;width:${3+i%4}px;height:${3+i%4}px;animation-duration:${6+i%5*1.7}s;animation-delay:-${(i*0.9)%8}s;--dx:${(i%2?1:-1)*(10+i%3*12)}px"></i>`).join("");
+{
+  const t = new Date(), d0 = new Date(2026,11,5), d = Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate()) - d0) / 86400000);
+  $("#count").textContent = d < -1 ? `Départ dans ${-d} jours` : d === -1 ? "Départ demain !" : d <= 2 ? ["Samedi 5 décembre : bon week-end !","Dimanche 6 décembre : bonne balade !","Lundi 7 décembre : dernier jour, profitez !"][d] : "Merci Strasbourg, à bientôt !";
+}
+renderParcours(); renderAdresses(); renderMapChips(); checkImport();
 }
 </script>
 </body>

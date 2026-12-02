@@ -99,6 +99,8 @@ nav.tabs .mapbtn.on span.b{background:var(--fir)}
 #map{position:absolute;inset:0;z-index:0;background:var(--line)}
 .leaflet-bottom.leaflet-right{bottom:calc(22% + 4px)}
 .leaflet-control-attribution{font-size:10px}
+.leaflet-tile-pane{filter:saturate(.85) sepia(.12)}
+@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
 .hud{position:absolute;z-index:600;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px;background:var(--fir);color:#fff;border-radius:18px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:560px;margin:auto}
 .hud button{width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:22px;font-weight:800}
 .hud .k{font-size:12px;opacity:.85}
@@ -341,10 +343,7 @@ function save(){ ["start","dir","radius","cats","done"].forEach(k => put(k, S[k]
 // Étapes dans l'ordre de marche, à partir du départ choisi
 function sequence(){
   const list = S.dir === 1 ? TRAIL : [...TRAIL].reverse();
-  if (S.start === "hotel"){
-    let bi=0, bd=Infinity; list.forEach((s,i) => { const d=distM(HOTEL,s); if (d<bd){bd=d;bi=i;} });
-    return [HOTEL, ...list.slice(bi)];
-  }
+  if (S.start === "hotel") return [HOTEL, ...list]; // depuis l'hôtel : tout le parcours, dans le sens choisi
   const i = list.findIndex(s => s.id === S.start);
   return list.slice(Math.max(0,i));
 }
@@ -407,10 +406,9 @@ function popup(p){ return `<b>${esc(p.name)}</b><br><span class="small">${esc(p.
   <button class="btn go" style="margin-top:8px" data-go="${p.id}">Y aller</button> <a class="btn" style="margin-top:8px" href="${gmaps(p)}" target="_blank" rel="noopener">Google Maps</a>`; }
 function initMap(){
   if (map) return;
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light";
   map = L.map("map", {zoomControl:false}).setView([48.5835,7.7480], 15);
-  L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/${dark?"dark_all":"voyager"}/{z}/{x}/{y}{r}.png`,
-    {maxZoom:20, subdomains:"abcd", attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © CARTO'}).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
   L.polyline(TRAIL.map(s=>[s.lat,s.lng]), {color:"#a3122f", weight:4, opacity:.45, dashArray:"6 8"}).addTo(map);
   mk.hotel = L.marker([HOTEL.lat,HOTEL.lng], {icon:pinIcon("#a3122f","H",32), zIndexOffset:800}).bindPopup(popup(HOTEL)).addTo(map);
   TRAIL.forEach(s => mk[s.id] = L.marker([s.lat,s.lng], {icon:pinIcon("#1f1915", s.n, 30), zIndexOffset:700}).bindPopup(popup(s)).addTo(map));

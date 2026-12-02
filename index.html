@@ -112,6 +112,14 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .it-d{font-size:13px;font-weight:700;color:var(--red2);white-space:nowrap}
 .tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 8px;border-radius:999px;vertical-align:2px;margin-left:4px}
 .tag.reco{background:var(--gold);color:#3a2300}.tag.warn{background:var(--line);color:var(--muted)}
+.tag.lv3{background:var(--food);color:#fff}.tag.lv2{background:#f6dcc4;color:#7a3a08}.tag.lv1{background:var(--line);color:var(--muted)}.tag.lv0{border:1px solid var(--muted);color:var(--muted)}
+.more{margin-top:8px;border-top:1px dashed var(--line);padding-top:6px}
+.more summary{font-size:14px;font-weight:800;color:var(--fir);cursor:pointer;min-height:32px;display:flex;align-items:center;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary:before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border-radius:50%;background:var(--fir);color:#fff;font-size:14px}
+.more[open] summary:before{content:"−"}
+.more p{margin:6px 0;font-size:14px;color:var(--ink)}
+.more b{display:block;font-size:12px;color:var(--red2)}
 .empty{font-size:14px;color:var(--muted);font-style:italic}
 .info p,.info li{font-size:15px}.info ul{padding-left:20px}
 .small{font-size:13px;color:var(--muted)}
@@ -295,6 +303,8 @@ nav.tabs button.on:not(.mapbtn):after{content:"";position:absolute;top:4px;width
   <section id="v-infos" class="wrap info" hidden>
     <h2>Infos pratiques</h2>
     <p><b>Marchés de Noël :</b> du vendredi 27 novembre au jeudi 24 décembre 2026, 11 h 30-21 h. Nocturnes jusqu'à 22 h les 11, 12, 18 et 19 décembre ; fermeture à 18 h le 24. Entrée gratuite.</p>
+    <p><b>Budget sur les marchés</b> (prix relevés par un guide, à titre indicatif) : vin chaud ou jus chaud 4-5 € le petit verre, 5-6 € le grand, plus 1 € de gobelet consigné (rendu si vous le rapportez, ou souvenir si vous le gardez) ; bretzel nature environ 4 € ; tarte flambée 7-10 € ; bredele 6-10 € les 100 g.</p>
+    <p><b>Où manger sur les marchés :</b> le plus gourmand est le Quai des saveurs (terrasse du Palais Rohan et place du Marché-aux-Poissons). Broglie, la Cathédrale et la Petite France ont les classiques. Le Carré d'Or et le Marché OFF n'ont presque rien. Place Kléber, la restauration est retirée le week-end.</p>
     <p><b>Nouveautés 2026 :</b> patinoire dans la cour du Palais Rohan (8 €, 7 € moins de 12 ans, gants obligatoires 5 €), nouvelle arche du Christkindelsmärik, façade de l'Hôtel de Ville par Victor Weinsanto, installations de feu de la Compagnie Carabosse en Petite France.</p>
     <p><b>Tram :</b> pendant le marché, les arrêts Broglie, Langstross-Grand'Rue et Alt Winmärik ne sont pas desservis. L'hôtel est à côté de l'arrêt Ancienne Synagogue-Les Halles.</p>
     <p><b>La carte en direct :</b> ouvrez l'onglet Carte, acceptez la localisation. Le trajet à pied vers la prochaine étape se dessine, et les lieux sympas sur le chemin s'affichent en bas avec leur côté (à gauche, à droite…). Le téléphone vibre quand vous passez à moins de 60 m d'un lieu. Le bouton boussole oriente la flèche dans le sens où vous regardez.</p>
@@ -350,18 +360,55 @@ const TRAIL = [
 
 const PLACES = [
   // Marchés de Noël 2026
-  {cat:"market",name:"Christkindelsmärik",where:"Place Broglie",lat:48.5848,lng:7.7495,reco:1,desc:"Le marché historique (depuis 1570), sous sa nouvelle arche 2026, face à la façade de l'Hôtel de Ville signée Victor Weinsanto."},
-  {cat:"market",name:"Autour de la Cathédrale",where:"Places de la Cathédrale et du Château",lat:48.5815,lng:7.7503,reco:1,desc:"Les chalets entourent la cathédrale et s'étirent rues des Hallebardes et Gutenberg. Très fréquenté : y passer tôt."},
-  {cat:"market",name:"Au pied du Grand Sapin",where:"Place Kléber",lat:48.5838,lng:7.7461,desc:"Le Grand Sapin (illuminé jusqu'au 3 janvier) et le Village du Partage, chalets d'associations solidaires."},
-  {cat:"market",name:"Le Carré d'Or",where:"Place du Temple-Neuf",lat:48.5828,lng:7.7480,desc:"Petit marché au cœur du quartier commerçant décoré. Vidéomapping « Céleste » sur le Temple-Neuf le soir."},
-  {cat:"market",name:"La Petite France",where:"Place Benjamin-Zix",lat:48.5810,lng:7.7409,desc:"Chalets au milieu des maisons à colombages. À la nuit tombée, installations de feu de la Compagnie Carabosse (nouveauté 2026)."},
-  {cat:"market",name:"La Petite France (Saint-Thomas)",where:"Place Saint-Thomas",lat:48.5800,lng:7.7454,desc:"Deuxième partie du marché de la Petite France, devant l'église Saint-Thomas."},
-  {cat:"market",name:"Quai des saveurs et des savoir-faire",where:"Terrasse du Palais Rohan, place du Marché-aux-Poissons",lat:48.5805,lng:7.7522,desc:"Gourmandises et artisans au bord de l'Ill, à côté de la nouvelle patinoire."},
-  {cat:"market",name:"Les Irréductibles Petits Producteurs d'Alsace",where:"Square Louise-Weiss",lat:48.5816,lng:7.7398,desc:"Producteurs locaux et Village de l'Avent : contes, ateliers et concerts gratuits pour les enfants."},
-  {cat:"market",name:"Le marché OFF",where:"Place Grimmeissen",lat:48.5822,lng:7.7415,warn:"position approx.",desc:"Le marché alternatif (créateurs, solidaire, seconde main) fête ses 10 ans. Petit et moins bondé."},
+  // lvl = place de la nourriture : 3 très gourmand, 2 les classiques, 1 peu, 0 rien d'annoncé
+  {cat:"market",name:"Christkindelsmärik",where:"Place Broglie",lat:48.5848,lng:7.7495,reco:1,lvl:2,
+   best:"Le marché historique, né en 1570 et installé place Broglie depuis 1871. C'est le plus grand et le plus « carte postale ».",
+   eat:"Les classiques du marché : vin chaud, bredele, pain d'épices, bretzels, marrons chauds, saucisses. Aucune spécialité propre à ce marché n'est annoncée.",
+   vibe:"La nouvelle arche lumineuse 2026 à l'entrée, face à la façade de l'Hôtel de Ville décorée par Victor Weinsanto. Le spot photo n° 1 : très dense le soir et le week-end.",
+   desc:"Le marché historique (depuis 1570), sous sa nouvelle arche lumineuse, face à l'Hôtel de Ville décoré par Victor Weinsanto. Tram conseillé : République."},
+  {cat:"market",name:"Autour de la Cathédrale",where:"Places de la Cathédrale et du Château",lat:48.5815,lng:7.7503,reco:1,lvl:2,
+   best:"Le décor : les chalets au pied de la façade gothique, prolongés rues des Hallebardes et Gutenberg. C'est l'héritier du Klausenmärik de la Saint-Nicolas (artisans, pain d'épices, bougies).",
+   eat:"Les classiques (vin chaud, bredele, pain d'épices) au fil des chalets. Côté plats, mieux vaut se rabattre sur les winstubs tout autour : Le Gruber, Le Tire-Bouchon, Kammerzell.",
+   vibe:"Le plus serré aux heures de pointe, surtout le soir. Venir dès 11 h 30. On entre dans la cathédrale par la façade sud, côté place du Château.",
+   desc:"Les chalets au pied de la cathédrale, jusqu'aux rues des Hallebardes et Gutenberg. Le plus fréquenté : y passer tôt."},
+  {cat:"market",name:"Au pied du Grand Sapin",where:"Place Kléber",lat:48.5838,lng:7.7461,lvl:1,
+   best:"Le Grand Sapin (environ 30 m), décoré en 2026 de nuages, d'étoiles et de flocons en bois naturel faits par la fondation Sonnenhof. À ses pieds, le Village du Partage, où se relaient près de 110 associations.",
+   eat:"Attention : la zone de restauration de la place est retirée le week-end (décision de la préfecture). En semaine, la « soupe étoilée » cuisinée par des chefs étoilés pour une association est servie au Village du Partage.",
+   vibe:"Solidaire et lumineux. Le sapin s'anime en musique et en lumière de 16 h à 21 h, puis reste illuminé sans musique jusqu'à minuit.",
+   desc:"Le Grand Sapin et le Village du Partage (associations solidaires). Pas de restauration le week-end."},
+  {cat:"market",name:"Le Carré d'Or",where:"Place du Temple-Neuf",lat:48.5828,lng:7.7480,lvl:1,
+   best:"Un petit marché artisanal « raffiné », dans le quartier aux plus belles façades décorées (rues des Orfèvres, du Dôme, du Temple-Neuf).",
+   eat:"Peu de nourriture sur les chalets. En revanche, pâtissiers, chocolatiers, boulangers et fromagers dans les rues autour : Christian, rue Mercière, est à 2 minutes.",
+   vibe:"Calme et feutré, l'inverse de Broglie. Le soir, le vidéomapping « Céleste » (environ 40 min) se joue dans le Temple-Neuf.",
+   desc:"Petit marché artisanal et feutré, au milieu des façades les plus décorées. Vidéomapping « Céleste » le soir."},
+  {cat:"market",name:"La Petite France",where:"Place Benjamin-Zix",lat:48.5810,lng:7.7409,lvl:2,
+   best:"Le cadre : chalets au milieu des maisons à colombages, des canaux et du pont tournant. Nouveauté 2026 : à la nuit tombée, la Compagnie Carabosse allume des installations de feu.",
+   eat:"Les classiques du marché sur place. Le vrai plus, ce sont les restos juste à côté : Tante Liesel, La Fignette, Maison des Tanneurs, Au Pont Saint-Martin.",
+   vibe:"Le plus « authentique » et romantique, surtout de nuit avec le feu. Plus détendu que la cathédrale.",
+   desc:"Chalets au milieu des colombages. À la nuit tombée, installations de feu de la Compagnie Carabosse (nouveauté 2026)."},
+  {cat:"market",name:"La Petite France (Saint-Thomas)",where:"Place Saint-Thomas",lat:48.5800,lng:7.7454,lvl:2,
+   best:"La deuxième partie du marché de la Petite France, devant l'église Saint-Thomas, sur le chemin entre la Petite France et la cathédrale.",
+   eat:"Les classiques du marché : de quoi grignoter en marchant.",
+   vibe:"Plus petit et plus calme que la place Benjamin-Zix.",
+   desc:"Deuxième partie du marché de la Petite France, devant l'église Saint-Thomas."},
+  {cat:"market",name:"Quai des saveurs et des savoir-faire",where:"Terrasse du Palais Rohan, place du Marché-aux-Poissons",lat:48.5805,lng:7.7522,reco:1,lvl:3,
+   best:"LE marché gourmand. Sur la terrasse Rohan, le vin chaud au vin blanc d'Alsace de La Tribu des Gourmets, dans un chalet décoré de tonneaux. Place du Marché-aux-Poissons, le Grand Chalet des Bredle des boulangers du Bas-Rhin.",
+   eat:"Beaucoup : bredele des boulangers, fournil éphémère, plats salés, bières, vins d'Alsace. L'endroit où aller quand on a faim.",
+   vibe:"Convivial, au bord de l'Ill. Près de 400 étoiles illuminent les quais du pont du Corbeau au pont Saint-Guillaume. La patinoire du Palais Rohan est juste à côté.",
+   desc:"Le marché gourmand : vin chaud au blanc d'Alsace, Grand Chalet des Bredle, fournil, plats salés. Au bord de l'Ill, à côté de la patinoire."},
+  {cat:"market",name:"Les Irréductibles Petits Producteurs d'Alsace",where:"Square Louise-Weiss",lat:48.5816,lng:7.7398,lvl:2,
+   best:"Uniquement des produits 100 % alsaciens, vendus par les producteurs eux-mêmes : le meilleur endroit pour les cadeaux gourmands à rapporter.",
+   eat:"Surtout à emporter : fromages bio, miel, confitures, choucroute, truffe, bredele, vins biodynamiques, eaux-de-vie, whisky alsacien. À boire sur place : jus de pomme chaud. Peu de plats chauds annoncés.",
+   vibe:"Plus local et tranquille. Le Village de l'Avent juste à côté propose contes, ateliers et concerts gratuits pour les enfants. Les Ponts Couverts et le Barrage Vauban sont à deux pas.",
+   desc:"Producteurs 100 % alsaciens (fromages, miel, vins, choucroute, jus de pomme chaud) et Village de l'Avent pour les enfants."},
+  {cat:"market",name:"Le marché OFF",where:"Place Grimmeissen",lat:48.5822,lng:7.7415,warn:"position approx.",lvl:0,
+   best:"Le marché alternatif, solidaire et inclusif, installé dans des conteneurs, fête ses 10 ans. Créateurs locaux, friperie, meubles vintage, jouets d'occasion, cadeaux engagés.",
+   eat:"Aucune restauration annoncée : n'y allez pas pour manger.",
+   vibe:"Petit et moins bondé. Espace calme avec objets sensoriels et coin parents-bébés (table à langer, micro-ondes).",
+   desc:"Marché solidaire et seconde main (créateurs, friperie, jouets d'occasion), 10 ans cette année. Pas de restauration annoncée."},
   {cat:"market",name:"Marché de la République",where:"Place de la République",lat:48.5876,lng:7.7552,warn:"à confirmer",desc:"Annoncé par la Ville du 4 au 20 décembre 2026, en dehors du circuit principal."},
   {cat:"market",name:"Marché de Noël de Hautepierre",where:"Place André-Maurois (tram A ou D)",lat:48.5935,lng:7.6960,warn:"hors centre",desc:"Petit marché de quartier, du dimanche 6 au mercredi 9 décembre 2026 (après-midi et début de soirée). À 25 min en tram : seulement si l'envie vous prend."},
-  {cat:"market",name:"Marché de créateurs de la Semencerie",where:"CRIC, 2 rue de la Coopérative, Port du Rhin",lat:48.5745,lng:7.7960,warn:"à confirmer",desc:"Créateurs, expo et buvette les après-midi de week-end (6 et 7 décembre annoncés). Tram D, arrêt Port du Rhin."},
+  {cat:"market",name:"Marché de créateurs de la Semencerie",where:"CRIC, 2 rue de la Coopérative, Port du Rhin",lat:48.5745,lng:7.7960,warn:"à confirmer",lvl:1,desc:"Créateurs, expo et buvette les après-midi de week-end (6 et 7 décembre annoncés). Tram D, arrêt Port du Rhin."},
   // Restaurants
   {cat:"food",name:"La Fignette",where:"Petite France · 5 rue de la Vignette (à confirmer)",lat:48.5814,lng:7.7422,conseil:1,addr:"La Fignette, Strasbourg",desc:"Tartes flambées au feu de bois, choucroute, fleischnacka. Les guides donnent aussi une adresse 15 rue du Vieux-Marché-aux-Vins : appeler le 03 88 32 91 82 pour être sûrs."},
   {cat:"food",name:"Chez Tante Liesel",where:"Petite France · 4 rue des Dentelles",lat:48.5808,lng:7.7426,conseil:1,addr:"Chez Tante Liesel, 4 rue des Dentelles, Strasbourg",desc:"Cuisine alsacienne traditionnelle, cadre chaleureux. Souvent complet : réserver. Horaires variables selon les fiches."},
@@ -467,12 +514,16 @@ function sequence(){
 
 // ================= Vue Parcours =================
 const icon = c => `<span class="ic ${c}"><svg><use href="#${CATS[c].icon}"/></svg></span>`;
-function itemHtml(p, right){
+const LVL = ["Pas pour manger","Peu à manger","Les classiques","Très gourmand"];
+const lvlTag = p => p.lvl == null ? "" : `<span class="tag lv lv${p.lvl}">${LVL[p.lvl]}</span>`;
+function itemHtml(p, right, full){
+  const more = full && p.best ? `<details class="more"><summary>Ce qui le rend unique</summary>
+      <p><b>Connu pour</b> ${esc(p.best)}</p><p><b>À manger</b> ${esc(p.eat)}</p><p><b>Ambiance</b> ${esc(p.vibe)}</p></details>` : "";
   return `<div class="item" role="button" tabindex="0" data-go="${p.id}">${icon(p.cat)}<span>
     <button class="add" data-add="${p.id}" aria-label="Ajouter ${esc(p.name)} au planning">+ Planning</button>
-    <span class="it-t">${esc(p.name)}${p.conseil?'<span class="tag reco">conseillé</span>':""}${p.warn?`<span class="tag warn">${esc(p.warn)}</span>`:""}</span>
+    <span class="it-t">${esc(p.name)}${p.conseil?'<span class="tag reco">conseillé</span>':""}${lvlTag(p)}${p.warn?`<span class="tag warn">${esc(p.warn)}</span>`:""}</span>
     <span class="it-m"><span class="it-d">${right}</span> · ${esc(p.where)}</span>
-    <span class="it-m">${esc(p.desc)}</span></span></div>`;
+    <span class="it-m">${esc(p.desc)}</span>${more}</span></div>`;
 }
 function renderParcours(){
   $("#start").value = S.start;
@@ -520,7 +571,8 @@ function renderAdresses(){
     .sort((a,b) => order[a.cat]-order[b.cat] || (b.conseil||0)-(a.conseil||0));
   if (!list.length){ $("#aList").innerHTML = `<div class="empty">Aucune adresse ne correspond.</div>`; return; }
   $("#aList").innerHTML = Object.keys(CATS).map(k => { const g = list.filter(p => p.cat === k); if (!g.length) return "";
-    return `<div class="group">${icon(k)}${CATS[k].label} <span class="n">${g.length}</span></div>` + g.map(p => itemHtml(p, near(p))).join(""); }).join("");
+    const hint = k === "market" ? `<p class="small" style="margin:0 0 6px">L'étiquette dit si on y mange bien. Faim ? Visez le Quai des saveurs (Palais Rohan). Place Kléber, pas de restauration le week-end.</p>` : "";
+    return `<div class="group">${icon(k)}${CATS[k].label} <span class="n">${g.length}</span></div>` + hint + g.map(p => itemHtml(p, near(p), true)).join(""); }).join("");
 }
 
 // ================= Planning =================
@@ -593,7 +645,7 @@ let follow = true, watchId = null, lastRouteAt = 0, lastPos = null, gpsHeading =
 let compassOn = false, compassH = null, compassAt = 0, wake = null;
 const alerted = new Set(), mk = {}, layers = {};
 const pinIcon = (bg, inner, size) => L.divIcon({className:"", html:`<div class="pin" style="background:${bg};width:${size}px;height:${size}px">${inner}</div>`, iconSize:[size,size], iconAnchor:[size/2,size/2], popupAnchor:[0,-size/2]});
-function popup(p){ return `<b>${esc(p.name)}</b><br><span class="small">${esc(p.where)}</span><br>${esc(p.desc)}<br>
+function popup(p){ return `<b>${esc(p.name)}</b> ${lvlTag(p)}<br><span class="small">${esc(p.where)}</span><br>${esc(p.desc)}<br>${p.eat?`<span class="small"><b>À manger :</b> ${esc(p.eat)}</span><br>`:""}
   <span class="acts" style="margin:8px 0 0"><button class="btn go" data-go="${p.id}">Y aller</button>${p.cat?`<button class="btn" data-add="${p.id}">+ Planning</button>`:""}<a class="btn" href="${gmaps(p)}" target="_blank" rel="noopener">Maps</a></span>`; }
 function initMap(){
   if (map) return;
@@ -837,6 +889,7 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.ma
 document.addEventListener("click", e => {
   const a = e.target.closest("[data-add]");
   if (a){ e.stopPropagation(); openAdd(a.dataset.add); return; }
+  if (e.target.closest("details")) return; // déplier une fiche ne lance pas le guidage
   const d = e.target.closest("[data-done]");
   if (d){ const k = d.dataset.done; S.done = S.done.includes(k) ? S.done.filter(x => x!==k) : [...S.done, k]; renderParcours(); return; }
   const g = e.target.closest("[data-go]");

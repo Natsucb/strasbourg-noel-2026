@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#a3122f">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Strasbourg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Strasbourg Noël 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -123,6 +129,10 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .empty{font-size:14px;color:var(--muted);font-style:italic}
 .info p,.info li{font-size:15px}.info ul{padding-left:20px}
 .small{font-size:13px;color:var(--muted)}
+.inst{position:relative;display:grid;gap:4px;margin-top:14px;padding:12px 40px 12px 14px;border-radius:16px;background:var(--fir);color:#fff;font-size:14px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.inst[hidden]{display:none}
+.inst .share{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;background:rgba(255,255,255,.2);font-size:12px}
+.inst .x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:14px}
 
 /* Barre d'onglets */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:grid;grid-template-columns:repeat(5,1fr);height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line)}
@@ -250,6 +260,11 @@ nav.tabs button.on:not(.mapbtn):after{content:"";position:absolute;top:4px;width
       <label class="lbl" for="radius">Rayon autour de chaque étape : <b id="rv"></b></label>
       <input type="range" id="radius" min="100" max="600" step="50" value="300">
     </div>
+    <div class="inst" id="inst" hidden>
+      <b>Mettre le site en application</b>
+      <span>Dans Safari, touchez <span class="share" aria-label="Partager">⬆︎</span> Partager, puis <b>« Sur l'écran d'accueil »</b>. Il s'ouvrira en plein écran, sans la barre d'adresse.</span>
+      <button class="x" id="instX" aria-label="Fermer">✕</button>
+    </div>
     <div class="summary" id="summary"></div>
     <div class="steps" id="steps"></div>
     <button class="btn" id="reset">Effacer les étapes cochées</button>
@@ -296,12 +311,14 @@ nav.tabs button.on:not(.mapbtn):after{content:"";position:absolute;top:4px;width
     <div class="row-btns">
       <button class="btn" id="pIdeas">Remplir avec nos idées</button>
       <button class="btn" id="pShare">Envoyer le planning</button>
+      <button class="btn" id="pPaste">Coller un lien reçu</button>
       <button class="btn" id="pClear">Vider ce jour</button>
     </div>
   </section>
 
   <section id="v-infos" class="wrap info" hidden>
     <h2>Infos pratiques</h2>
+    <p><b>En application sur iPhone :</b> ouvrez le site dans Safari, touchez Partager (le carré avec une flèche), puis « Sur l'écran d'accueil » et « Ajouter ». L'icône du sapin apparaît sur l'écran d'accueil : le site s'ouvre alors en plein écran, sans barre d'adresse. Sur Android (Chrome) : menu ⋮ puis « Ajouter à l'écran d'accueil ». Attention, l'application garde son propre planning, séparé de celui de Safari : pour le récupérer, utilisez « Envoyer le planning » dans Safari, copiez le lien, puis « Coller un lien reçu » dans l'application.</p>
     <p><b>Marchés de Noël :</b> du vendredi 27 novembre au jeudi 24 décembre 2026, 11 h 30-21 h. Nocturnes jusqu'à 22 h les 11, 12, 18 et 19 décembre ; fermeture à 18 h le 24. Entrée gratuite.</p>
     <p><b>Budget sur les marchés</b> (prix relevés par un guide, à titre indicatif) : vin chaud ou jus chaud 4-5 € le petit verre, 5-6 € le grand, plus 1 € de gobelet consigné (rendu si vous le rapportez, ou souvenir si vous le gardez) ; bretzel nature environ 4 € ; tarte flambée 7-10 € ; bredele 6-10 € les 100 g.</p>
     <p><b>Où manger sur les marchés :</b> le plus gourmand est le Quai des saveurs (terrasse du Palais Rohan et place du Marché-aux-Poissons). Broglie, la Cathédrale et la Petite France ont les classiques. Le Carré d'Or et le Marché OFF n'ont presque rien. Place Kléber, la restauration est retirée le week-end.</p>
@@ -907,6 +924,18 @@ $("#snow").innerHTML = Array.from({length:22}, (_,i) => `<i style="left:${(i*4.7
   $("#count").textContent = d < -1 ? `Départ dans ${-d} jours` : d === -1 ? "Départ demain !" : d <= 2 ? ["Samedi 5 décembre : bon week-end !","Dimanche 6 décembre : bonne balade !","Lundi 7 décembre : dernier jour, profitez !"][d] : "Merci Strasbourg, à bientôt !";
 }
 renderParcours(); renderAdresses(); renderMapChips(); checkImport();
+
+// ================= Application (écran d’accueil) =================
+const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+const iosSafari = /iP(hone|ad|od)/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+if (iosSafari && !standalone && !load("inst", false)) $("#inst").hidden = false;
+$("#instX").addEventListener("click", () => { $("#inst").hidden = true; put("inst", true); });
+$("#pPaste").addEventListener("click", () => {
+  const t = prompt("Collez ici le lien du planning reçu :"); if (!t) return;
+  const m = t.match(/#plan=([w-]+)/); if (!m) { toast("Ce n’est pas un lien de planning."); return; }
+  history.replaceState(null, "", location.pathname + "#plan=" + m[1]); checkImport();
+});
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>
 </body>

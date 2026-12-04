@@ -1,14 +1,14 @@
 // Garde une copie du site pour l'ouvrir même sans réseau.
 // Réseau d'abord (toujours la dernière version), copie en secours.
-const CACHE = "sx-v1";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png"];
+const CACHE = "sx-v2";
+const SHELL = ["./", "index.html", "famille.js", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET") return;
   const mine = u.origin === location.origin;
-  const lib = /unpkg\.com|fonts\.(googleapis|gstatic)\.com/.test(u.host);
+  const lib = /unpkg\.com|www\.gstatic\.com|fonts\.(googleapis|gstatic)\.com/.test(u.host);
   if (!mine && !lib) return; // tuiles de carte et itinéraires : toujours en direct
   e.respondWith(fetch(e.request).then(r => {
     if (r.ok || r.type === "opaque") { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }

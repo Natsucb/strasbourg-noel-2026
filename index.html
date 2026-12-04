@@ -203,9 +203,51 @@ nav.tabs button.on:not(.mapbtn):after{content:"";position:absolute;top:4px;width
 .card,.summary{animation:up .35s ease}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.snow{display:none}}
 [hidden]{display:none!important}
+/* Écran du mot de passe */
+#gate{display:none}
+html.lock body>*:not(#gate):not(svg){display:none!important}
+html.lock #gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 20px) 22px calc(env(safe-area-inset-bottom) + 20px);background:radial-gradient(circle at 50% 0,#c41e3e,#7a0a22 70%);color:#fff}
+#gate .gb{width:100%;max-width:360px;display:grid;gap:12px;text-align:center}
+#gate img{width:84px;height:84px;border-radius:22px;margin:auto;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#gate h1{font-family:"Grenze Gotisch",serif;font-size:38px;margin:4px 0 0;line-height:1}
+#gate p{margin:0;opacity:.9;font-size:15px}
+#gate input{width:100%;height:52px;border-radius:14px;border:0;padding:0 16px;font:inherit;font-size:17px;background:#fff;color:#1f1915}
+#gate button{height:52px;border-radius:14px;border:0;background:var(--gold);color:#3a2300;font:inherit;font-size:17px;font-weight:800}
+#gate button:disabled{opacity:.6}
+#gErr{min-height:20px;color:#ffd7a0;font-weight:700;font-size:14px}
+/* Famille sur la carte */
+.fab{position:relative}
+.fab .n{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:#3a2300;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.fm{position:relative;width:40px;height:40px}
+.fm span{position:absolute;inset:2px;border-radius:50%;background:var(--c);color:#fff;border:3px solid #fff;display:grid;place-items:center;font:800 16px Figtree,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.fm em{position:absolute;left:50%;top:40px;transform:translateX(-50%);white-space:nowrap;font:800 12px Figtree,sans-serif;font-style:normal;background:var(--c);color:#fff;padding:2px 7px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.fm.old{opacity:.55;filter:grayscale(.5)}
+.famp{position:absolute;z-index:650;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 132px);max-width:420px;margin:auto;background:var(--card);border-radius:18px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:grid;gap:10px;max-height:60vh;overflow:auto}
+.famp .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.famp .top b{font-size:17px}
+.famp .x{width:36px;height:36px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font-size:15px}
+.famsw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:var(--bg)}
+.famsw small{display:block;color:var(--muted);font-size:13px}
+.famsw input{width:48px;height:28px;accent-color:var(--fir)}
+.famr{display:grid;grid-template-columns:36px 1fr 24px;align-items:center;gap:10px;width:100%;text-align:left;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.famr i{width:36px;height:36px;border-radius:50%;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:800}
+.famr small{display:block;color:var(--muted);font-size:13px}
+.famr svg{width:22px;height:22px;color:var(--muted)}
 </style>
+<script>try{ if (localStorage.getItem("sx-ok") !== "true") document.documentElement.classList.add("lock"); }catch(e){}</script>
 </head>
 <body>
+<form id="gate" autocomplete="on">
+  <div class="gb">
+    <img src="apple-touch-icon.png" alt="">
+    <h1>Strasbourg Noël</h1>
+    <p>Site de la famille. Entre ton prénom et le mot de passe.</p>
+    <input id="gName" name="username" autocomplete="username" placeholder="Ton prénom" maxlength="20" required>
+    <input id="gPw" name="password" type="password" autocomplete="current-password" placeholder="Mot de passe" required>
+    <button id="gBtn" type="submit">Entrer</button>
+    <div id="gErr" role="alert"></div>
+  </div>
+</form>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></symbol>
@@ -281,6 +323,14 @@ nav.tabs button.on:not(.mapbtn):after{content:"";position:absolute;top:4px;width
     <div class="fabs">
       <button class="fab on" id="fFollow" aria-label="Me suivre"><svg><use href="#i-target"/></svg></button>
       <button class="fab" id="fCompass" aria-label="Boussole"><svg><use href="#i-compass"/></svg></button>
+      <button class="fab" id="fFam" aria-label="La famille" hidden><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor"/><path fill="currentColor" d="M2 20c0-3.6 2.7-6 6-6s6 2.4 6 6zM13.5 20c.1-2.2-.6-3.9-1.8-5 1.2-.7 2.4-1 3.8-1 3 0 5.5 2.2 5.5 6z"/></svg><span class="n" id="famN" hidden></span></button>
+    </div>
+    <div class="famp" id="famP" hidden>
+      <div class="top"><b>La famille</b><button class="x" id="famX" aria-label="Fermer">✕</button></div>
+      <label class="famsw"><span><b>Partager ma position</b><small id="famState"></small></span><input type="checkbox" id="famSw" role="switch"></label>
+      <div id="famL"></div>
+      <button class="btn" id="famAll">Voir tout le monde sur la carte</button>
+      <p class="small">Tu apparais sous le nom « <span id="famMe"></span> ». La position s'envoie quand l'application est ouverte : sur iPhone, elle s'arrête écran verrouillé, et les autres voient « il y a … min ». <button class="btn" id="famOut" style="margin-top:6px">Se déconnecter</button></p>
     </div>
     <div class="banner" id="banner"></div>
     <div class="sheet" id="sheet">
@@ -667,6 +717,7 @@ function popup(p){ return `<b>${esc(p.name)}</b> ${lvlTag(p)}<br><span class="sm
 function initMap(){
   if (map) return;
   map = L.map("map", {zoomControl:false}).setView([48.5835,7.7480], 15);
+  window.sxMap = map; setTimeout(() => document.dispatchEvent(new CustomEvent("sx-map")), 0);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     {maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
   layers.trail = L.layerGroup().addTo(map);
@@ -692,6 +743,7 @@ function syncLayers(){
   Object.keys(layers).forEach(c => (c === "trail" ? S.trail : S.cats[c]) ? map.addLayer(layers[c]) : map.removeLayer(layers[c]));
 }
 function setFollow(v){ follow = v; $("#fFollow").classList.toggle("on", v); if (v && me) map.setView([me.lat,me.lng], Math.max(map.getZoom(),17)); }
+document.addEventListener("sx-free", () => setFollow(false));
 function banner(msg){ const b=$("#banner"); b.innerHTML=msg; b.classList.toggle("show", !!msg); }
 
 function nextTrailTarget(){ return sequence().find(s => s!==HOTEL && !S.done.includes(s.id)) || HOTEL; }
@@ -938,5 +990,6 @@ $("#pPaste").addEventListener("click", () => {
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>
+<script type="module" src="famille.js"></script>
 </body>
 </html>

@@ -7,7 +7,14 @@ import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, serverTim
 
 // À remplir avec la configuration du projet Firebase (elle n'est pas secrète :
 // c'est le mot de passe et les règles Firestore qui protègent les positions).
-const CONFIG = null;
+const CONFIG = {
+  apiKey: "AIzaSyDiMIH5FAKtwVkaX2zAxH0u2bMWFWiV3-Q",
+  authDomain: "strasbourg-noel.firebaseapp.com",
+  projectId: "strasbourg-noel",
+  storageBucket: "strasbourg-noel.firebasestorage.app",
+  messagingSenderId: "681709823564",
+  appId: "1:681709823564:web:4956b5dab5fa50029fb6e9",
+};
 const EMAIL = "famille@strasbourg-noel.local";
 
 const $ = s => document.querySelector(s);

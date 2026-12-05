@@ -88,3 +88,15 @@ export function lightbox({ getFull, actions = () => "", onAction = () => {} }){
 export function wireGrid(el, getList, lb){
   el.addEventListener("click", e => { const b = e.target.closest("[data-ph]"); if (b) lb.open(getList(), b.dataset.ph); });
 }
+
+// Photo en grand : une seule pièce (anciennes photos), ou découpée en morceaux de moins
+// de 1 Mo (limite d'un document Firestore) : full/{id} commence alors par « #n# ».
+export const FULL_PARTS = 5;
+export async function readFull(get, id){
+  const first = await get(id); if (!first) return "";
+  const m = first.match(/^#(\d)#/); if (!m) return first;
+  const rest = await Promise.all(Array.from({ length: +m[1] - 1 }, (_, i) => get(`${id}~${i + 1}`)));
+  if (rest.some(x => !x)) return "";
+  return first.slice(m[0].length) + rest.join("");
+}
+

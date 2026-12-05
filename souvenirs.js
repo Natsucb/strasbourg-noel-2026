@@ -3,11 +3,12 @@
 // le compte famille) ; albums/{clé}/photos (miniature + légende) et
 // albums/{clé}/full (photo en grand) sont lisibles par ceux qui ont le lien de partage.
 import { doc, getDoc, getDocFromServer, setDoc, updateDoc, collection, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { renderGrid, lightbox, wireGrid, sortPhotos } from "./album-ui.js";
+import { renderGrid, lightbox, wireGrid, sortPhotos, readFull, FULL_PARTS } from "./album-ui.js";
 
 const $ = s => document.querySelector(s);
 const EMPTY = `<div class="al-empty"><b>L'album est encore vide</b>Ajoutez la première photo du séjour : tout le monde la verra aussitôt.</div>`;
 
+const CHUNK = 900000; // morceaux de la photo en grand : un document Firestore ne dépasse pas 1 Mo
 let ctx = null, wired = false, unsub = null, key = null, photos = [], lb = null, pendingFiles = [], retry = null;
 
 export function startAlbum(db, { myName, toast, ls }){
@@ -73,16 +74,31 @@ async function loadImage(file){
   try { const img = new Image(); img.src = url; await img.decode(); return img; }
   finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
 }
-function jpeg(img, max, q, limit){
+// Réduction par paliers de moitié : bien plus net que d'un coup (Safari ignore imageSmoothingQuality)
+function scaled(img, w, h){
+  let src = img, sw = img.naturalWidth, sh = img.naturalHeight;
+  while (sw / 2 >= w * 1.2) {
+    const c = document.createElement("canvas"); c.width = Math.round(sw / 2); c.height = Math.round(sh / 2);
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, c.width, c.height);
+    src = c; sw = c.width; sh = c.height;
+  }
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, w, h);
+  return c;
+}
+// JPEG sous une taille limite : on baisse d'abord un peu la qualité, la taille de l'image en dernier
+function jpeg(img, max, q, limit, qMin = 0.72){
   const w0 = img.naturalWidth, h0 = img.naturalHeight;
   let s = Math.min(1, max / Math.max(w0, h0)), out = "", w = 0, h = 0;
-  for (let tries = 0; tries < 6; tries++) {
+  for (let tries = 0; tries < 10; tries++) {
     w = Math.max(1, Math.round(w0 * s)); h = Math.max(1, Math.round(h0 * s));
-    const c = document.createElement("canvas"); c.width = w; c.height = h;
-    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, w, h);
-    out = c.toDataURL("image/jpeg", q);
+    const c = scaled(img, w, h);
+    for (let qq = q; ; qq = Math.round((qq - 0.05) * 100) / 100) {
+      out = c.toDataURL("image/jpeg", qq);
+      if (out.length <= limit || qq <= qMin) break;
+    }
     if (out.length <= limit) break;
-    q = Math.max(0.5, q - 0.08); s *= 0.85;
+    s *= 0.88;
   }
   return { data: out, w, h };
 }
@@ -135,9 +151,10 @@ async function upload(){
     $("#mPhS").textContent = `Préparation de la photo ${i + 1} sur ${items.length}…`;
     try {
       const it = items[i], img = await loadImage(it.file);
-      const thumb = jpeg(img, 560, 0.72, 140000), full = jpeg(img, 1800, 0.82, 950000);
+      const thumb = jpeg(img, 900, 0.86, 148000, 0.66), full = jpeg(img, 2560, 0.9, 4 * CHUNK, 0.8);
       const id = Date.now().toString(36) + rid(6), b = writeBatch(ctx.db);
-      b.set(doc(ctx.db, "albums", key, "full", id), { data: full.data });
+      const parts = []; for (let o = 0; o < full.data.length; o += CHUNK) parts.push(full.data.slice(o, o + CHUNK));
+      parts.forEach((d, j) => b.set(doc(ctx.db, "albums", key, "full", j ? `${id}~${j}` : id), { data: j ? d : (parts.length > 1 ? `#${parts.length}#` : "") + d }));
       b.set(doc(ctx.db, "albums", key, "photos", id), {
         thumb: thumb.data, cap: it.cap, by: ctx.myName().slice(0, 20), taken: await takenAt(it.file), t: Date.now(), w: thumb.w, h: thumb.h,
       });
@@ -163,7 +180,7 @@ async function share(){
 function wire(){
   wired = true;
   lb = lightbox({
-    getFull: async id => { const s = await getDoc(doc(ctx.db, "albums", key, "full", id)); return s.exists() ? s.data().data : ""; },
+    getFull: id => readFull(async d => { const s = await getDoc(doc(ctx.db, "albums", key, "full", d)); return s.exists() ? s.data().data : ""; }, id),
     actions: () => `<button data-act="cap">Modifier la légende</button><button data-act="del">Supprimer</button>`,
     onAction: async (act, p) => {
       if (act === "cap") {
@@ -173,7 +190,7 @@ function wire(){
       if (act === "del") {
         if (!confirm("Supprimer cette photo de l'album, pour tout le monde ?")) return;
         const b = writeBatch(ctx.db);
-        b.delete(doc(ctx.db, "albums", key, "photos", p.id)); b.delete(doc(ctx.db, "albums", key, "full", p.id));
+        b.delete(doc(ctx.db, "albums", key, "photos", p.id)); for (let j = 0; j < FULL_PARTS; j++) b.delete(doc(ctx.db, "albums", key, "full", j ? `${p.id}~${j}` : p.id));
         b.commit().catch(() => ctx.toast("La photo n'a pas pu être supprimée."));
       }
     },

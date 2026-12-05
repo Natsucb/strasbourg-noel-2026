@@ -166,7 +166,7 @@ nav.tabs .mapbtn.on span.b{background:var(--fir)}
 @media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
 .hud{position:absolute;z-index:600;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px;background:var(--fir);color:#fff;border-radius:18px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:560px;margin:auto}
 .hud button{width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:22px;font-weight:800}
-.hud .k{font-size:12px;opacity:.85}
+.hud .k{font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hud b{display:block;font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hud .d{font-size:14px;font-weight:700;color:var(--gold)}
 .fabs{position:absolute;z-index:600;right:10px;top:calc(env(safe-area-inset-top) + 132px);display:grid;gap:8px}
@@ -232,6 +232,13 @@ html.lock #gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:cen
 #gErr{min-height:20px;color:#ffd7a0;font-weight:700;font-size:14px}
 /* Famille sur la carte */
 .fab{position:relative}
+.north{position:absolute;z-index:600;left:10px;top:calc(env(safe-area-inset-top) + 132px);width:44px;height:44px;border-radius:50%;border:0;background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.2);display:grid;place-items:center;padding:0}
+.north[hidden]{display:none}
+.north svg{width:30px;height:30px;transition:transform .2s linear}
+.north b{position:absolute;top:1px;font-size:10px;font-weight:800;color:var(--ink)}
+.ppin{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#3a2300;border:3px solid #fff;font:800 14px Figtree,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.ppin.ok{background:#9aa0a6;color:#fff}
+.ppin.cur{background:var(--fir);color:#fff;transform:scale(1.15)}
 .fab .n{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:var(--gold);color:#3a2300;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 5px}
 .fm{position:relative;width:40px;height:40px}
 .fm span{position:absolute;inset:2px;border-radius:50%;background:var(--c);color:#fff;border:3px solid #fff;display:grid;place-items:center;font:800 16px Figtree,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.35)}
@@ -336,9 +343,12 @@ html.lock #gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:cen
       <button id="tNext" aria-label="Étape suivante">›</button>
     </div>
     <div class="mchips"><div class="hscroll" id="mCats"></div></div>
+    <button class="north" id="north" aria-label="Remettre le nord en haut" hidden><svg viewBox="0 0 24 24"><path fill="#d62d4f" d="M12 2 16 12H8z"/><path fill="#9aa0a6" d="M12 22 8 12h8z"/><text x="12" y="10.5" font-size="0" /></svg><b>N</b></button>
     <div class="fabs">
       <button class="fab on" id="fFollow" aria-label="Me suivre"><svg><use href="#i-target"/></svg></button>
       <button class="fab" id="fCompass" aria-label="Boussole"><svg><use href="#i-compass"/></svg></button>
+      <button class="fab" id="fOrient" aria-label="Orienter la carte dans le sens de la marche" aria-pressed="false"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5 19.5 21 12 16.8 4.5 21z"/></svg></button>
+      <button class="fab" id="fPlan" aria-label="Suivre le planning du jour" aria-pressed="false"><svg><use href="#i-cal"/></svg></button>
       <button class="fab" id="fFam" aria-label="La famille" hidden><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><circle cx="16.5" cy="9" r="2.6" fill="currentColor"/><path fill="currentColor" d="M2 20c0-3.6 2.7-6 6-6s6 2.4 6 6zM13.5 20c.1-2.2-.6-3.9-1.8-5 1.2-.7 2.4-1 3.8-1 3 0 5.5 2.2 5.5 6z"/></svg><span class="n" id="famN" hidden></span></button>
     </div>
     <div class="famp" id="famP" hidden>
@@ -394,18 +404,18 @@ html.lock #gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:cen
       <summary>Infos pratiques (marchés, budget, tram)</summary>
       <p><b>Marchés de Noël :</b> du vendredi 27 novembre au jeudi 24 décembre 2026, 11 h 30-21 h. Nocturnes jusqu'à 22 h les 11, 12, 18 et 19 décembre ; fermeture à 18 h le 24. Entrée gratuite.</p>
       <p><b>Budget sur les marchés</b> (prix relevés par un guide, à titre indicatif) : vin chaud ou jus chaud 4-5 € le petit verre, 5-6 € le grand, plus 1 € de gobelet consigné (rendu si vous le rapportez, ou souvenir si vous le gardez) ; bretzel nature environ 4 € ; tarte flambée 7-10 € ; bredele 6-10 € les 100 g.</p>
-      <p><b>Où manger sur les marchés :</b> le plus gourmand est le Quai des saveurs (terrasse du Palais Rohan et place du Marché-aux-Poissons). Broglie, la Cathédrale et la Petite France ont les classiques. Le Carré d'Or et le Marché OFF n'ont presque rien. Place Kléber, la restauration est retirée le week-end.</p>
+      <p><b>Où manger sur les marchés :</b> le plus gourmand est le Quai des Délices (terrasse du Palais Rohan et place du Marché-aux-Poissons). Broglie, la Cathédrale et la Petite France ont les classiques. Le Carré d'Or et le Marché OFF n'ont presque rien. Place Kléber, la restauration est retirée le week-end.</p>
       <p><b>Nouveautés 2026 :</b> patinoire dans la cour du Palais Rohan (8 €, 7 € moins de 12 ans, gants obligatoires 5 €), nouvelle arche du Christkindelsmärik, façade de l'Hôtel de Ville par Victor Weinsanto, installations de feu de la Compagnie Carabosse en Petite France.</p>
       <p><b>Tram :</b> pendant le marché, les arrêts Broglie, Langstross-Grand'Rue et Alt Winmärik ne sont pas desservis. L'hôtel est à côté de l'arrêt Ancienne Synagogue-Les Halles.</p>
       <p><b>La carte en direct :</b> ouvrez l'onglet Carte, acceptez la localisation. Le trajet à pied vers la prochaine étape se dessine, et les lieux sympas sur le chemin s'affichent en bas avec leur côté (à gauche, à droite…). Le téléphone vibre quand vous passez à moins de 60 m d'un lieu. Le bouton boussole oriente la flèche dans le sens où vous regardez.</p>
-      <p><b>Marchés de quartier pendant votre séjour :</b> Hautepierre (du 6 au 9 décembre, tram A ou D) et les créateurs de la Semencerie au Port du Rhin (après-midi des 6 et 7 décembre, à confirmer). Ils sont dans les Adresses, marqués « hors centre ».</p>
+      <p><b>Marchés de quartier pendant votre séjour :</b> Hautepierre (marché de Noël du 6 au 9 décembre, tram A ou D) et place de la République (les vendredis, samedis et dimanches jusqu'au 20 décembre, en fin de journée). Ils sont dans les Adresses, avec leurs jours d'ouverture.</p>
       <ul>
         <li>Places Cathédrale et Broglie bondées l'après-midi et le samedi : y aller dès 11 h 30.</li>
         <li>Horloge astronomique : défilé à 12 h 30, billets à acheter le matin.</li>
         <li>Plateforme de la cathédrale : environ 330 marches, vue sur la ville et les Vosges.</li>
         <li>Prévoir une batterie externe : GPS et World City Trail consomment beaucoup.</li>
       </ul>
-      <p class="small">Positions sur la carte à quelques dizaines de mètres près. Horaires des restaurants à vérifier. Itinéraires à pied calculés par le service OpenStreetMap (routing.openstreetmap.de), qui reçoit votre position pour cela. Sources : <a href="https://www.strasbourg.eu/web/noel" target="_blank" rel="noopener">Strasbourg Capitale de Noël</a>, <a href="https://newsofstrasbourg.fr/tourisme/marche-de-noel-strasbourg/" target="_blank" rel="noopener">News of Strasbourg</a>, <a href="https://je-visite-alsace.fr/marches-de-noel/strasbourg/" target="_blank" rel="noopener">Je visite l'Alsace</a> (lus le 2 décembre 2026).</p>
+      <p class="small">Positions des lieux relevées le 5 décembre 2026 sur OpenStreetMap et la Base Adresse Nationale. Horaires des restaurants à vérifier. Itinéraires à pied calculés par le service OpenStreetMap (routing.openstreetmap.de), qui reçoit votre position pour cela. Sources : <a href="https://www.strasbourg.eu/web/noel" target="_blank" rel="noopener">Strasbourg Capitale de Noël</a>, <a href="https://newsofstrasbourg.fr/tourisme/marche-de-noel-strasbourg/" target="_blank" rel="noopener">News of Strasbourg</a>, <a href="https://je-visite-alsace.fr/marches-de-noel/strasbourg/" target="_blank" rel="noopener">Je visite l'Alsace</a> (lus le 2 décembre 2026).</p>
     </details>
   </section>
 </main>
@@ -436,22 +446,23 @@ html.lock #gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:cen
 </div></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-rotate@0.6.2/dist/leaflet-rotate.js"></script>
 <script>
 {
 // ================= Données =================
-const HOTEL = {id:"hotel", n:"H", name:"Hôtel ibis Centre Halles", where:"1 rue de Sébastopol", lat:48.5867, lng:7.7410,
+const HOTEL = {id:"hotel", n:"H", name:"Hôtel ibis Centre Halles", where:"1 rue de Sébastopol", lat:48.58596, lng:7.74298,
   desc:"Notre hôtel, à côté des Halles.", addr:"ibis Strasbourg Centre Halles, 1 rue de Sébastopol, Strasbourg"};
 const TRAIL = [
-  [1,"Ponts Couverts",48.5799,7.7379,"Trois ponts du XIIIe siècle gardés par des tours défensives ; leurs toitures de bois ont disparu au XVIIIe siècle."],
-  [2,"Église Saint-Thomas",48.5797,7.7449,"Église protestante commencée à la fin du XIIe siècle, qui abrite le mausolée du maréchal de Saxe."],
-  [3,"Place Gutenberg",48.5809,7.7483,"Place animée ornée de la statue de Gutenberg par David d'Angers, à deux pas de la cathédrale."],
-  [4,"Musée alsacien",48.5793,7.7517,"Ouvert en 1907, il présente plus de 5 000 objets et des intérieurs alsaciens reconstitués."],
+  [1,"Ponts Couverts",48.58005,7.73937,"Trois ponts du XIIIe siècle gardés par des tours défensives ; leurs toitures de bois ont disparu au XVIIIe siècle."],
+  [2,"Église Saint-Thomas",48.57982,7.74548,"Église protestante commencée à la fin du XIIe siècle, qui abrite le mausolée du maréchal de Saxe."],
+  [3,"Place Gutenberg",48.58119,7.74854,"Place animée ornée de la statue de Gutenberg par David d'Angers, à deux pas de la cathédrale."],
+  [4,"Musée alsacien",48.57913,7.75060,"Ouvert en 1907, il présente plus de 5 000 objets et des intérieurs alsaciens reconstitués."],
   [5,"Cathédrale Notre-Dame",48.5819,7.7510,"Chef-d'œuvre gothique en grès rose des Vosges, dont la flèche fut achevée en 1439."],
   [6,"Palais Rohan",48.5811,7.7526,"Bâti de 1732 à 1742 pour les cardinaux et princes-évêques de Rohan."],
   [7,"Place Kléber",48.5835,7.7459,"Place centrale de la ville, dominée par la statue du général Kléber et bordée par l'Aubette."],
-  [8,"Opéra national du Rhin",48.5862,7.7519,"Opéra néoclassique des années 1820, dont les six colonnes portent des statues de Muses."],
-  [9,"Place de la République",48.5880,7.7546,"Place circulaire de la Neustadt, avec un jardin en son centre et le palais du Rhin."],
-  [10,"Église Saint-Paul",48.5867,7.7618,"Église néogothique achevée en 1897, dressée à la pointe d'une île sur l'Ill."],
+  [8,"Opéra national du Rhin",48.58568,7.75206,"Opéra néoclassique des années 1820, dont les six colonnes portent des statues de Muses."],
+  [9,"Place de la République",48.58723,7.75395,"Place circulaire de la Neustadt, avec un jardin en son centre et le palais du Rhin."],
+  [10,"Église Saint-Paul",48.58633,7.75990,"Église néogothique achevée en 1897, dressée à la pointe d'une île sur l'Ill."],
 ].map(([n,name,lat,lng,desc]) => ({id:"t"+n, n, name, lat, lng, desc, where:"Étape "+n+" du parcours"}));
 
 const PLACES = [
@@ -472,12 +483,12 @@ const PLACES = [
    eat:"Attention : la zone de restauration de la place est retirée le week-end (décision de la préfecture). En semaine, la « soupe étoilée » cuisinée par des chefs étoilés pour une association est servie au Village du Partage.",
    vibe:"Solidaire et lumineux. Le sapin s'anime en musique et en lumière de 16 h à 21 h, puis reste illuminé sans musique jusqu'à minuit.",
    desc:"Le Grand Sapin et le Village du Partage (associations solidaires). Pas de restauration le week-end."},
-  {cat:"market",name:"Le Carré d'Or",where:"Place du Temple-Neuf",lat:48.5828,lng:7.7480,lvl:1,
+  {cat:"market",name:"Le Carré d'Or",where:"Place du Temple-Neuf",lat:48.58305,lng:7.74769,lvl:1,
    best:"Un petit marché artisanal « raffiné », dans le quartier aux plus belles façades décorées (rues des Orfèvres, du Dôme, du Temple-Neuf).",
    eat:"Peu de nourriture sur les chalets. En revanche, pâtissiers, chocolatiers, boulangers et fromagers dans les rues autour : Christian, rue Mercière, est à 2 minutes.",
    vibe:"Calme et feutré, l'inverse de Broglie. Le soir, le vidéomapping « Céleste » (environ 40 min) se joue dans le Temple-Neuf.",
    desc:"Petit marché artisanal et feutré, au milieu des façades les plus décorées. Vidéomapping « Céleste » le soir."},
-  {cat:"market",name:"La Petite France",where:"Place Benjamin-Zix",lat:48.5810,lng:7.7409,lvl:2,
+  {cat:"market",name:"La Petite France",where:"Place Benjamin-Zix",lat:48.58132,lng:7.74241,lvl:2,
    best:"Le cadre : chalets au milieu des maisons à colombages, des canaux et du pont tournant. Nouveauté 2026 : à la nuit tombée, la Compagnie Carabosse allume des installations de feu.",
    eat:"Les classiques du marché sur place. Le vrai plus, ce sont les restos juste à côté : Tante Liesel, La Fignette, Maison des Tanneurs, Au Pont Saint-Martin.",
    vibe:"Le plus « authentique » et romantique, surtout de nuit avec le feu. Plus détendu que la cathédrale.",
@@ -487,73 +498,72 @@ const PLACES = [
    eat:"Les classiques du marché : de quoi grignoter en marchant.",
    vibe:"Plus petit et plus calme que la place Benjamin-Zix.",
    desc:"Deuxième partie du marché de la Petite France, devant l'église Saint-Thomas."},
-  {cat:"market",name:"Quai des saveurs et des savoir-faire",where:"Terrasse du Palais Rohan, place du Marché-aux-Poissons",lat:48.5805,lng:7.7522,reco:1,lvl:3,
+  {cat:"market",name:"Quai des Délices",where:"Terrasse du Palais Rohan, place du Marché-aux-Poissons",lat:48.5805,lng:7.7522,reco:1,lvl:3,
    best:"LE marché gourmand. Sur la terrasse Rohan, le vin chaud au vin blanc d'Alsace de La Tribu des Gourmets, dans un chalet décoré de tonneaux. Place du Marché-aux-Poissons, le Grand Chalet des Bredle des boulangers du Bas-Rhin.",
    eat:"Beaucoup : bredele des boulangers, fournil éphémère, plats salés, bières, vins d'Alsace. L'endroit où aller quand on a faim.",
    vibe:"Convivial, au bord de l'Ill. Près de 400 étoiles illuminent les quais du pont du Corbeau au pont Saint-Guillaume. La patinoire du Palais Rohan est juste à côté.",
    desc:"Le marché gourmand : vin chaud au blanc d'Alsace, Grand Chalet des Bredle, fournil, plats salés. Au bord de l'Ill, à côté de la patinoire."},
-  {cat:"market",name:"Les Irréductibles Petits Producteurs d'Alsace",where:"Square Louise-Weiss",lat:48.5816,lng:7.7398,lvl:2,
+  {cat:"market",name:"Les Irréductibles Petits Producteurs d'Alsace",where:"Square Louise-Weiss",lat:48.58073,lng:7.73989,lvl:2,
    best:"Uniquement des produits 100 % alsaciens, vendus par les producteurs eux-mêmes : le meilleur endroit pour les cadeaux gourmands à rapporter.",
    eat:"Surtout à emporter : fromages bio, miel, confitures, choucroute, truffe, bredele, vins biodynamiques, eaux-de-vie, whisky alsacien. À boire sur place : jus de pomme chaud. Peu de plats chauds annoncés.",
    vibe:"Plus local et tranquille. Le Village de l'Avent juste à côté propose contes, ateliers et concerts gratuits pour les enfants. Les Ponts Couverts et le Barrage Vauban sont à deux pas.",
    desc:"Producteurs 100 % alsaciens (fromages, miel, vins, choucroute, jus de pomme chaud) et Village de l'Avent pour les enfants."},
-  {cat:"market",name:"Le marché OFF",where:"Place Grimmeissen",lat:48.5822,lng:7.7415,warn:"position approx.",lvl:0,
+  {cat:"market",name:"Le marché OFF",where:"Place Grimmeissen",lat:48.58162,lng:7.74055,lvl:0,
    best:"Le marché alternatif, solidaire et inclusif, installé dans des conteneurs, fête ses 10 ans. Créateurs locaux, friperie, meubles vintage, jouets d'occasion, cadeaux engagés.",
    eat:"Aucune restauration annoncée : n'y allez pas pour manger.",
    vibe:"Petit et moins bondé. Espace calme avec objets sensoriels et coin parents-bébés (table à langer, micro-ondes).",
    desc:"Marché solidaire et seconde main (créateurs, friperie, jouets d'occasion), 10 ans cette année. Pas de restauration annoncée."},
-  {cat:"market",name:"Marché de la République",where:"Place de la République",lat:48.5876,lng:7.7552,warn:"à confirmer",desc:"Annoncé par la Ville du 4 au 20 décembre 2026, en dehors du circuit principal."},
-  {cat:"market",name:"Marché de Noël de Hautepierre",where:"Place André-Maurois (tram A ou D)",lat:48.5935,lng:7.6960,warn:"hors centre",desc:"Petit marché de quartier, du dimanche 6 au mercredi 9 décembre 2026 (après-midi et début de soirée). À 25 min en tram : seulement si l'envie vous prend."},
-  {cat:"market",name:"Marché de créateurs de la Semencerie",where:"CRIC, 2 rue de la Coopérative, Port du Rhin",lat:48.5745,lng:7.7960,warn:"à confirmer",lvl:1,desc:"Créateurs, expo et buvette les après-midi de week-end (6 et 7 décembre annoncés). Tram D, arrêt Port du Rhin."},
+  {cat:"market",name:"Marché de la République",where:"Jardin de la place de la République",lat:48.58723,lng:7.75395,warn:"ven.-dim. seulement",desc:"Petit marché de Noël les vendredis, samedis et dimanches du 4 au 20 décembre 2026, en fin de journée (14 h-20 h ou 18 h-20 h selon les jours, d'après la fiche de la Ville). Hors du circuit principal."},
+  {cat:"market",name:"Marché de Noël de Hautepierre",where:"Théâtre de Hautepierre et place André-Maurois (tram A ou D)",lat:48.59147,lng:7.69705,warn:"6-9 déc., hors centre",desc:"Marché de Noël de quartier (3e édition), du dimanche 6 au mercredi 9 décembre 2026 (après-midi et début de soirée). À 25 min en tram : seulement si l'envie vous prend."},
   // Restaurants
-  {cat:"food",name:"La Fignette",where:"Petite France · 5 rue de la Vignette (à confirmer)",lat:48.5814,lng:7.7422,conseil:1,addr:"La Fignette, Strasbourg",desc:"Tartes flambées au feu de bois, choucroute, fleischnacka. Les guides donnent aussi une adresse 15 rue du Vieux-Marché-aux-Vins : appeler le 03 88 32 91 82 pour être sûrs."},
-  {cat:"food",name:"Chez Tante Liesel",where:"Petite France · 4 rue des Dentelles",lat:48.5808,lng:7.7426,conseil:1,addr:"Chez Tante Liesel, 4 rue des Dentelles, Strasbourg",desc:"Cuisine alsacienne traditionnelle, cadre chaleureux. Souvent complet : réserver. Horaires variables selon les fiches."},
-  {cat:"food",name:"Le Petit Faubourg",where:"2 rue du Faubourg-de-Saverne",lat:48.5861,lng:7.7381,conseil:1,addr:"Le Petit Faubourg, 2 rue du Faubourg de Saverne, Strasbourg",desc:"À 3 minutes de l'hôtel : idéal pour le premier ou le dernier soir. Menu enfant. 03 88 13 63 30."},
-  {cat:"food",name:"Maison des Tanneurs",where:"42 rue du Bain-aux-Plantes",lat:48.5807,lng:7.7417,desc:"Choucroute dans une maison de 1572 au bord de l'eau. Pour un repas qui compte."},
-  {cat:"food",name:"Au Pont Saint-Martin",where:"15 rue des Moulins",lat:48.5803,lng:7.7410,desc:"Grande brasserie avec vue sur les canaux. Pratique en groupe."},
-  {cat:"food",name:"Maison Kammerzell",where:"16 place de la Cathédrale",lat:48.5820,lng:7.7503,desc:"La maison sculptée la plus célèbre de la ville. Choucroute aux trois poissons. Cher, cadre unique."},
-  {cat:"food",name:"Le Gruber",where:"11 rue du Maroquin",lat:48.5812,lng:7.7496,desc:"Winstub typique près de la cathédrale : bibeleskaes, baeckeoffe, tarte flambée."},
-  {cat:"food",name:"Chez Yvonne",where:"10 rue du Sanglier",lat:48.5832,lng:7.7491,desc:"Winstub mythique, cuisine alsacienne copieuse. Réservation fortement conseillée."},
-  {cat:"food",name:"Winstub Le Clou",where:"3 rue du Chaudron",lat:48.5839,lng:7.7500,desc:"Petite winstub chaleureuse près de la place Broglie. Réserver."},
-  {cat:"food",name:"Au Pont Corbeau",where:"21 quai Saint-Nicolas",lat:48.5795,lng:7.7504,desc:"Winstub réputée face au Musée alsacien. Souvent fermée le samedi : vérifier."},
-  {cat:"food",name:"Flam's",where:"29 rue des Frères",lat:48.5823,lng:7.7530,desc:"Tartes flambées à volonté, rapide et économique : parfait avec des enfants affamés."},
-  {cat:"food",name:"Le Tire-Bouchon",where:"5 rue des Tailleurs-de-Pierre",lat:48.5825,lng:7.7497,desc:"Winstub dans une maison du XVIe siècle près de la cathédrale, ambiance conviviale. Fleischkiechle, baeckeoffe, jarret. Environ 22-35 €."},
-  {cat:"food",name:"La Vieille Enseigne",where:"9 rue des Tonneliers",lat:48.5803,lng:7.7478,desc:"Winstub décorée de dessins de Tomi Ungerer. Bouchées à la reine, choucroute aux 7 viandes. Plats 21-29 €."},
-  {cat:"food",name:"La Cruche (Zuem Winkuewele)",where:"4 rue des Tonneliers",lat:48.5801,lng:7.7482,desc:"Petite winstub à carte courte, jarret braisé au pinot noir. Plats 19-26 €."},
-  {cat:"food",name:"Le Saint-Sépulcre",where:"15 rue des Orfèvres",lat:48.5830,lng:7.7503,desc:"Winstub à l'ancienne dans la rue la plus décorée de Noël. Jambon en croûte, ribs (repple). Plats 19-24 €."},
-  {cat:"food",name:"Le Finkstuebel",where:"26 rue Finkwiller",lat:48.5786,lng:7.7440,desc:"Maison à colombages au calme, près de la Petite France. Käseknepfle, plats plus originaux. Un peu plus cher (35-50 €)."},
-  {cat:"food",name:"Brasserie Météor",where:"10 rue du 22-Novembre",lat:48.5831,lng:7.7432,desc:"Bierstub : 13 bières pression, tartes flambées, knacks, planchettes. De 9 à 25 € : idéal pour un repas simple."},
-  {cat:"food",name:"La Binchstub",where:"6 rue du Tonnelet-Rouge (place du Marché-Gayot)",lat:48.5826,lng:7.7534,desc:"Tartes flambées (11-16 €) servies tard le soir, sur la petite place la plus cosy du centre. Deux autres adresses : impasse de l'Écrevisse et rue des Orphelins."},
-  {cat:"food",name:"Mama Bubbele",where:"2 quai des Bateliers",lat:48.5800,lng:7.7531,desc:"Tartes flambées à pâte maison et farines bio, options végé et sans gluten. 11-17 €, au bord de l'Ill."},
-  {cat:"food",name:"Mireille Oster",where:"14 rue des Dentelles",lat:48.5810,lng:7.7428,desc:"Pain d'épices artisanal avec dégustation : petit cadeau à rapporter."},
+  {cat:"food",name:"La Fignette",where:"Petite France · 5 rue de la Vignette",lat:48.58245,lng:7.74267,conseil:1,addr:"La Fignette, Strasbourg",desc:"Tartes flambées au feu de bois, choucroute, fleischnacka. Les guides donnent aussi une adresse 15 rue du Vieux-Marché-aux-Vins : appeler le 03 88 32 91 82 pour être sûrs."},
+  {cat:"food",name:"Chez Tante Liesel",where:"Petite France · 4 rue des Dentelles",lat:48.58099,lng:7.74301,conseil:1,addr:"Chez Tante Liesel, 4 rue des Dentelles, Strasbourg",desc:"Cuisine alsacienne traditionnelle, cadre chaleureux. Souvent complet : réserver. Horaires variables selon les fiches."},
+  {cat:"food",name:"Le Petit Faubourg",where:"2b rue du Faubourg-de-Saverne",lat:48.58489,lng:7.74087,conseil:1,addr:"Le Petit Faubourg, 2 rue du Faubourg de Saverne, Strasbourg",desc:"À 3 minutes de l'hôtel : idéal pour le premier ou le dernier soir. Menu enfant. 03 88 13 63 30."},
+  {cat:"food",name:"Maison des Tanneurs",where:"42 rue du Bain-aux-Plantes",lat:48.58141,lng:7.74181,desc:"Choucroute dans une maison de 1572 au bord de l'eau. Pour un repas qui compte."},
+  {cat:"food",name:"Au Pont Saint-Martin",where:"15 rue des Moulins",lat:48.58002,lng:7.74284,desc:"Grande brasserie avec vue sur les canaux. Pratique en groupe."},
+  {cat:"food",name:"Maison Kammerzell",where:"16 place de la Cathédrale",lat:48.58195,lng:7.74977,desc:"La maison sculptée la plus célèbre de la ville. Choucroute aux trois poissons. Cher, cadre unique."},
+  {cat:"food",name:"Le Gruber",where:"11 rue du Maroquin",lat:48.58063,lng:7.75054,desc:"Winstub typique près de la cathédrale : bibeleskaes, baeckeoffe, tarte flambée."},
+  {cat:"food",name:"Chez Yvonne",where:"10 rue du Sanglier",lat:48.58277,lng:7.74949,desc:"Winstub mythique, cuisine alsacienne copieuse. Réservation fortement conseillée."},
+  {cat:"food",name:"Winstub Le Clou",where:"3 rue du Chaudron",lat:48.58271,lng:7.74911,desc:"Petite winstub chaleureuse près de la place Broglie. Réserver."},
+  {cat:"food",name:"Au Pont Corbeau",where:"21 quai Saint-Nicolas",lat:48.57896,lng:7.75029,desc:"Winstub réputée face au Musée alsacien. Souvent fermée le samedi : vérifier."},
+  {cat:"food",name:"Flam's",where:"29 rue des Frères",lat:48.58309,lng:7.75363,desc:"Tartes flambées à volonté, rapide et économique : parfait avec des enfants affamés."},
+  {cat:"food",name:"Le Tire-Bouchon",where:"5 rue des Tailleurs-de-Pierre",lat:48.58055,lng:7.75059,desc:"Winstub dans une maison du XVIe siècle près de la cathédrale, ambiance conviviale. Fleischkiechle, baeckeoffe, jarret. Environ 22-35 €."},
+  {cat:"food",name:"La Vieille Enseigne",where:"9 rue des Tonneliers",lat:48.58001,lng:7.74917,desc:"Winstub décorée de dessins de Tomi Ungerer. Bouchées à la reine, choucroute aux 7 viandes. Plats 21-29 €."},
+  {cat:"food",name:"La Cruche (Zuem Winkuewele)",where:"4 rue des Tonneliers",lat:48.57976,lng:7.74956,desc:"Petite winstub à carte courte, jarret braisé au pinot noir. Plats 19-26 €."},
+  {cat:"food",name:"Le Saint-Sépulcre",where:"15 rue des Orfèvres",lat:48.58241,lng:7.74916,desc:"Winstub à l'ancienne dans la rue la plus décorée de Noël. Jambon en croûte, ribs (repple). Plats 19-24 €."},
+  {cat:"food",name:"Le Finkstuebel",where:"26 rue Finkwiller",lat:48.57882,lng:7.74265,desc:"Maison à colombages au calme, près de la Petite France. Käseknepfle, plats plus originaux. Un peu plus cher (35-50 €)."},
+  {cat:"food",name:"Brasserie Météor",where:"10 rue du 22-Novembre",lat:48.58259,lng:7.74093,desc:"Bierstub : 13 bières pression, tartes flambées, knacks, planchettes. De 9 à 25 € : idéal pour un repas simple."},
+  {cat:"food",name:"La Binchstub",where:"6 rue du Tonnelet-Rouge (place du Marché-Gayot)",lat:48.58317,lng:7.75273,desc:"Tartes flambées (11-16 €) servies tard le soir, sur la petite place la plus cosy du centre. Deux autres adresses : impasse de l'Écrevisse et rue des Orphelins."},
+  {cat:"food",name:"Mama Bubbele",where:"2 quai des Bateliers",lat:48.57946,lng:7.75167,desc:"Tartes flambées à pâte maison et farines bio, options végé et sans gluten. 11-17 €, au bord de l'Ill."},
+  {cat:"food",name:"Mireille Oster",where:"14 rue des Dentelles",lat:48.58050,lng:7.74364,desc:"Pain d'épices artisanal avec dégustation : petit cadeau à rapporter."},
   // Bars et cafés
-  {cat:"bar",name:"Bistrot et Chocolat",where:"8 rue de la Râpe",lat:48.5814,lng:7.7522,desc:"Pause chocolat chaud épais et pâtisseries, entre la cathédrale et le Palais Rohan."},
-  {cat:"bar",name:"Christian",where:"12 rue Mercière",lat:48.5815,lng:7.7494,desc:"Pâtissier-chocolatier historique, salon de thé avec vue sur la cathédrale."},
-  {cat:"bar",name:"Micro-brasserie La Lanterne",where:"5 rue de la Lanterne",lat:48.5815,lng:7.7468,desc:"Bières brassées sur place (dont une alsacienne), tarte flambée, fléchettes et jeux de société."},
-  {cat:"bar",name:"Le Grincheux",where:"27 rue du Vieux-Marché-aux-Vins",lat:48.5846,lng:7.7437,desc:"Bar à bières chaleureux sur deux niveaux, grand choix de bières artisanales."},
-  {cat:"bar",name:"La Mandragore",where:"1 rue de la Grange",lat:48.5849,lng:7.7465,desc:"Bar original près de Kléber : décor de cabinet de curiosités, musique rock."},
-  {cat:"bar",name:"Académie de la Bière",where:"29 rue des Juifs (aussi 17 rue Adolphe-Seyboth)",lat:48.5837,lng:7.7516,desc:"Plus de 100 bières d'Alsace et d'ailleurs, burgers et tartes flambées. Pratique avant ou après la cathédrale."},
-  {cat:"bar",name:"Le Délirium Café",where:"5 quai de Paris",lat:48.5856,lng:7.7421,desc:"Juste à côté de l'hôtel : très grand choix de bières. Bruyant quand c'est plein."},
-  {cat:"bar",name:"Le Garde Fou",where:"8 rue du Faubourg-National",lat:48.5823,lng:7.7376,desc:"Cave voûtée avec pétanque en intérieur et bières artisanales françaises à prix doux. Une bonne surprise en famille."},
-  {cat:"bar",name:"Brasserie Le Tigre",where:"5 rue du Faubourg-National",lat:48.5822,lng:7.7381,desc:"Dix bières alsaciennes pression, bières brassées sur place, tartes flambées au four à bois. Un peu plus cher."},
-  {cat:"bar",name:"L'Artichaut",where:"56 Grand'Rue",lat:48.5813,lng:7.7432,desc:"Plus de 20 bières pression, tartes flambées maison, billard. Sur la route de la Petite France."},
+  {cat:"bar",name:"Bistrot et Chocolat",where:"8 rue de la Râpe",lat:48.58150,lng:7.75300,desc:"Pause chocolat chaud épais et pâtisseries, entre la cathédrale et le Palais Rohan."},
+  {cat:"bar",name:"Christian",where:"10 rue Mercière",lat:48.58133,lng:7.74979,desc:"Pâtissier-chocolatier historique, salon de thé avec vue sur la cathédrale."},
+  {cat:"bar",name:"Micro-brasserie La Lanterne",where:"5 rue de la Lanterne",lat:48.58155,lng:7.74723,desc:"Bières brassées sur place (dont une alsacienne), tarte flambée, fléchettes et jeux de société."},
+  {cat:"bar",name:"Le Grincheux",where:"27 rue du Vieux-Marché-aux-Vins",lat:48.58406,lng:7.74209,desc:"Bar à bières chaleureux sur deux niveaux, grand choix de bières artisanales."},
+  {cat:"bar",name:"La Mandragore",where:"1 rue de la Grange",lat:48.58303,lng:7.74419,desc:"Bar original près de Kléber : décor de cabinet de curiosités, musique rock."},
+  {cat:"bar",name:"Académie de la Bière",where:"29 rue des Juifs (aussi 17 rue Adolphe-Seyboth et 6 rue Sainte-Catherine)",lat:48.58415,lng:7.75333,desc:"Plus de 100 bières d'Alsace et d'ailleurs, burgers et tartes flambées. Pratique avant ou après la cathédrale."},
+  {cat:"bar",name:"Le Délirium Café",where:"5 quai de Paris",lat:48.58465,lng:7.74239,desc:"Juste à côté de l'hôtel : très grand choix de bières. Bruyant quand c'est plein."},
+  {cat:"bar",name:"Le Garde Fou",where:"8 rue du Faubourg-National",lat:48.58267,lng:7.73777,desc:"Cave voûtée avec pétanque en intérieur et bières artisanales françaises à prix doux. Une bonne surprise en famille."},
+  {cat:"bar",name:"Brasserie Le Tigre",where:"5 rue du Faubourg-National",lat:48.58242,lng:7.73756,desc:"Dix bières alsaciennes pression, bières brassées sur place, tartes flambées au four à bois. Un peu plus cher."},
+  {cat:"bar",name:"L'Artichaut",where:"56 Grand'Rue",lat:48.58217,lng:7.74139,desc:"Plus de 20 bières pression, tartes flambées maison, billard. Sur la route de la Petite France."},
   // Bonus
-  {cat:"bonus",name:"Barrage Vauban",where:"Terrasse panoramique",lat:48.5794,lng:7.7362,desc:"Terrasse gratuite sur le toit : la meilleure vue sur les Ponts Couverts et la Petite France."},
-  {cat:"bonus",name:"Quartier de la Petite France",where:"Rue du Bain-aux-Plantes",lat:48.5806,lng:7.7420,desc:"Colombages et canaux : à voir de jour puis de nuit (illuminations et feu)."},
-  {cat:"bonus",name:"Horloge astronomique",where:"Dans la cathédrale",lat:48.5817,lng:7.7514,desc:"Défilé des automates à 12 h 30 (billets le matin même). Arriver en avance."},
-  {cat:"bonus",name:"Plateforme de la cathédrale",where:"Entrée côté sud",lat:48.5816,lng:7.7512,desc:"Environ 330 marches pour une vue superbe sur la ville et les Vosges."},
-  {cat:"bonus",name:"Patinoire du Palais Rohan",where:"Cour du Palais Rohan",lat:48.5813,lng:7.7528,desc:"Nouveauté 2026, jusqu'au 3 janvier, 11 h 30-21 h. 8 €, 7 € moins de 12 ans, gants obligatoires 5 €."},
-  {cat:"bonus",name:"Batorama",where:"Embarcadère du Palais Rohan",lat:48.5804,lng:7.7530,desc:"Promenade en bateau d'environ 1 h 15 sur l'Ill, au chaud."},
-  {cat:"bonus",name:"Façade de la Maison Kammerzell",where:"Place de la Cathédrale",lat:48.5821,lng:7.7502,desc:"Bois sculpté du XVe siècle, à photographier."},
+  {cat:"bonus",name:"Barrage Vauban",where:"Terrasse panoramique",lat:48.57960,lng:7.73800,desc:"Terrasse gratuite sur le toit : la meilleure vue sur les Ponts Couverts et la Petite France."},
+  {cat:"bonus",name:"Quartier de la Petite France",where:"Rue du Bain-aux-Plantes",lat:48.58146,lng:7.74189,desc:"Colombages et canaux : à voir de jour puis de nuit (illuminations et feu)."},
+  {cat:"bonus",name:"Horloge astronomique",where:"Dans la cathédrale",lat:48.58192,lng:7.75156,desc:"Défilé des automates à 12 h 30 (billets le matin même). Arriver en avance."},
+  {cat:"bonus",name:"Plateforme de la cathédrale",where:"Entrée côté sud",lat:48.58167,lng:7.75049,desc:"Environ 330 marches pour une vue superbe sur la ville et les Vosges."},
+  {cat:"bonus",name:"Patinoire du Palais Rohan",where:"Cour du Palais Rohan",lat:48.58105,lng:7.75218,desc:"Nouveauté 2026, jusqu'au 3 janvier, 11 h 30-21 h. 8 €, 7 € moins de 12 ans, gants obligatoires 5 €."},
+  {cat:"bonus",name:"Batorama",where:"Embarcadère du Palais Rohan",lat:48.58022,lng:7.75200,desc:"Promenade en bateau d'environ 1 h 15 sur l'Ill, au chaud."},
+  {cat:"bonus",name:"Façade de la Maison Kammerzell",where:"Place de la Cathédrale",lat:48.58195,lng:7.74977,desc:"Bois sculpté du XVe siècle, à photographier."},
   {cat:"bonus",name:"Le Grand Sapin",where:"Place Kléber",lat:48.5836,lng:7.7457,desc:"Le grand sapin décoré : à voir illuminé en fin de journée."},
-  {cat:"bonus",name:"Musée de l'Œuvre Notre-Dame",where:"3 place du Château",lat:48.5812,lng:7.7518,desc:"Les vraies statues et vitraux de la cathédrale, dans une maison médiévale. Fermé le mardi."},
-  {cat:"bonus",name:"Rues des Orfèvres et du Maroquin",where:"Autour de la cathédrale",lat:48.5829,lng:7.7504,desc:"Les façades les plus décorées de Noël : guirlandes, ours, sapins géants au-dessus des vitrines. Top pour les photos."},
-  {cat:"bonus",name:"Place du Marché-Gayot",where:"Derrière la cathédrale",lat:48.5826,lng:7.7532,desc:"Petite place pavée entourée de bars et de restos, très agréable le soir."},
-  {cat:"bonus",name:"Quai des Bateliers",where:"Rive de l'Ill",lat:48.5797,lng:7.7536,desc:"Promenade au bord de l'eau avec la plus belle vue sur la cathédrale et le Palais Rohan illuminés."},
-  {cat:"bonus",name:"Pont du Corbeau et Ancienne Douane",where:"Quai Saint-Nicolas",lat:48.5798,lng:7.7498,desc:"Joli coin entre le Musée alsacien et la cathédrale, vue sur les maisons du bord de l'Ill."},
+  {cat:"bonus",name:"Musée de l'Œuvre Notre-Dame",where:"3 place du Château",lat:48.58087,lng:7.75129,desc:"Les vraies statues et vitraux de la cathédrale, dans une maison médiévale. Fermé le mardi."},
+  {cat:"bonus",name:"Rues des Orfèvres et du Maroquin",where:"Autour de la cathédrale",lat:48.58256,lng:7.74896,desc:"Les façades les plus décorées de Noël : guirlandes, ours, sapins géants au-dessus des vitrines. Top pour les photos."},
+  {cat:"bonus",name:"Place du Marché-Gayot",where:"Derrière la cathédrale",lat:48.58264,lng:7.75321,desc:"Petite place pavée entourée de bars et de restos, très agréable le soir."},
+  {cat:"bonus",name:"Quai des Bateliers",where:"Rive de l'Ill",lat:48.58063,lng:7.75366,desc:"Promenade au bord de l'eau avec la plus belle vue sur la cathédrale et le Palais Rohan illuminés."},
+  {cat:"bonus",name:"Pont du Corbeau et Ancienne Douane",where:"Quai Saint-Nicolas",lat:48.57950,lng:7.75075,desc:"Joli coin entre le Musée alsacien et la cathédrale, vue sur les maisons du bord de l'Ill."},
   {cat:"bonus",name:"Église Saint-Pierre-le-Jeune",where:"Place Saint-Pierre-le-Jeune",lat:48.5852,lng:7.7470,desc:"Église aux fresques médiévales et au cloître, souvent ignorée des touristes. Entrée libre."},
-  {cat:"bonus",name:"Façade de l'Hôtel de Ville",where:"Place Broglie",lat:48.5851,lng:7.7501,desc:"Décor de Noël 2026 imaginé par le créateur Victor Weinsanto, face au Christkindelsmärik."},
-  {cat:"bonus",name:"Vidéomapping « Céleste »",where:"Temple-Neuf",lat:48.5826,lng:7.7477,desc:"Projection lumineuse sur la façade du Temple-Neuf à la nuit tombée."},
+  {cat:"bonus",name:"Façade de l'Hôtel de Ville",where:"Place Broglie",lat:48.58490,lng:7.75030,desc:"Décor de Noël 2026 imaginé par le créateur Victor Weinsanto, face au Christkindelsmärik."},
+  {cat:"bonus",name:"Vidéomapping « Céleste »",where:"Temple-Neuf",lat:48.58329,lng:7.74845,desc:"Projection lumineuse sur la façade du Temple-Neuf à la nuit tombée."},
   {cat:"bonus",name:"Parc de l'Orangerie",where:"À 25 min à pied de la place de la République",lat:48.5925,lng:7.7745,desc:"Grand parc avec cigognes et petit zoo gratuit, idéal pour une pause au calme le lundi."},
 ];
 PLACES.forEach((p,i) => p.id = "p"+i);
@@ -596,9 +606,9 @@ function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("sh
 const S = {
   start: load("start","hotel"), dir: load("dir",1), radius: load("radius",300),
   cats: Object.assign({market:true,food:true,bar:true,bonus:true}, load("cats",{})), done: load("done",[]), view: "parcours",
-  trail: load("trail", true), aCat: "all", day: load("day","sam"), plan: load("plan", {sam:[],dim:[],lun:[]}),
+  trail: load("trail", true), aCat: "all", day: load("day","sam"), plan: load("plan", {sam:[],dim:[],lun:[]}), guide: load("guide","trail"),
 };
-function save(){ ["start","dir","radius","cats","done","trail","day","plan"].forEach(k => put(k, S[k])); }
+function save(){ ["start","dir","radius","cats","done","trail","day","plan","guide"].forEach(k => put(k, S[k])); }
 
 // Étapes dans l'ordre de marche, à partir du départ choisi
 function sequence(){
@@ -667,7 +677,7 @@ function renderAdresses(){
     .sort((a,b) => order[a.cat]-order[b.cat] || (b.conseil||0)-(a.conseil||0));
   if (!list.length){ $("#aList").innerHTML = `<div class="empty">Aucune adresse ne correspond.</div>`; return; }
   $("#aList").innerHTML = Object.keys(CATS).map(k => { const g = list.filter(p => p.cat === k); if (!g.length) return "";
-    const hint = k === "market" ? `<p class="small" style="margin:0 0 6px">L'étiquette dit si on y mange bien. Faim ? Visez le Quai des saveurs (Palais Rohan). Place Kléber, pas de restauration le week-end.</p>` : "";
+    const hint = k === "market" ? `<p class="small" style="margin:0 0 6px">L'étiquette dit si on y mange bien. Faim ? Visez le Quai des Délices (Palais Rohan). Place Kléber, pas de restauration le week-end.</p>` : "";
     return `<div class="group">${icon(k)}${CATS[k].label} <span class="n">${g.length}</span></div>` + hint + g.map(p => itemHtml(p, near(p), true)).join(""); }).join("");
 }
 
@@ -708,6 +718,7 @@ window.sxPlanLocal = () => S.plan;
 window.sxPlanApply = plan => {
   S.plan = plan; save();
   if (S.view === "planning") renderPlanning();
+  planChanged();
 };
 function openAdd(id){
   const p = placeById(id); if (!p) return;
@@ -747,7 +758,7 @@ function popup(p){ return `<b>${esc(p.name)}</b> ${lvlTag(p)}<br><span class="sm
   <span class="acts" style="margin:8px 0 0"><button class="btn go" data-go="${p.id}">Y aller</button>${p.cat?`<button class="btn" data-add="${p.id}">+ Planning</button>`:""}<a class="btn" href="${gmaps(p)}" target="_blank" rel="noopener">Maps</a></span>`; }
 function initMap(){
   if (map) return;
-  map = L.map("map", {zoomControl:false}).setView([48.5835,7.7480], 15);
+  map = L.map("map", {zoomControl:false, rotate:true, rotateControl:false, touchRotate:false, shiftKeyRotate:false, bearing:0}).setView([48.5835,7.7480], 15);
   window.sxMap = map; setTimeout(() => document.dispatchEvent(new CustomEvent("sx-map")), 0);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     {maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
@@ -758,6 +769,8 @@ function initMap(){
   Object.keys(CATS).forEach(c => layers[c] = L.layerGroup().addTo(map));
   PLACES.forEach(p => mk[p.id] = L.marker([p.lat,p.lng], {icon:pinIcon(CATS[p.cat].hex, `<svg><use href="#${CATS[p.cat].icon}"/></svg>`, 26)}).bindPopup(popup(p)).addTo(layers[p.cat]));
   map.on("dragstart", () => setFollow(false));
+  layers.plan = L.layerGroup().addTo(map); drawPlan();
+  $("#fPlan").classList.toggle("on", S.guide === "plan"); $("#fPlan").setAttribute("aria-pressed", S.guide === "plan");
   // Leaflet bloque la remontée des clics dans les bulles : on branche « Y aller » ici
   map.on("popupopen", e => {
     const el = e.popup.getElement();
@@ -771,20 +784,65 @@ function renderMapChips(){
 }
 function syncLayers(){
   renderMapChips(); if (!map) return;
-  Object.keys(layers).forEach(c => (c === "trail" ? S.trail : S.cats[c]) ? map.addLayer(layers[c]) : map.removeLayer(layers[c]));
+  Object.keys(layers).forEach(c => { if (c === "plan") return; (c === "trail" ? S.trail : S.cats[c]) ? map.addLayer(layers[c]) : map.removeLayer(layers[c]); });
 }
 function setFollow(v){ follow = v; $("#fFollow").classList.toggle("on", v); if (v && me) map.setView([me.lat,me.lng], Math.max(map.getZoom(),17)); }
 document.addEventListener("sx-free", () => setFollow(false));
 function banner(msg){ const b=$("#banner"); b.innerHTML=msg; b.classList.toggle("show", !!msg); }
 
 function nextTrailTarget(){ return sequence().find(s => s!==HOTEL && !S.done.includes(s.id)) || HOTEL; }
+// Suivi du planning du jour : les activités qui ont un lieu, dans l'ordre matin → soir
+const TRIP_DAYS = {"2026-12-05":"sam","2026-12-06":"dim","2026-12-07":"lun"};
+function todayKey(){ const d = new Date(), k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; return TRIP_DAYS[k] || S.day || "sam"; }
+const dayName = k => (DAYS.find(d => d[0] === k) || ["","ce jour"])[1].toLowerCase();
+function planSeq(){
+  const day = todayKey(), order = SLOTS.map(x => x[0]);
+  return (S.plan[day] || []).map((x, i) => ({x, i})).sort((a, b) => order.indexOf(a.x.slot) - order.indexOf(b.x.slot) || a.i - b.i)
+    .filter(({x}) => BYID[x.place]).map(({x}) => { const p = BYID[x.place];
+      return {id:p.id, lat:p.lat, lng:p.lng, name:x.text, where:p.name, planId:x.id, day, slot:x.slot, ok:!!x.ok}; });
+}
+const guideSeq = () => S.guide === "plan" ? planSeq() : sequence();
+const idxIn = (seq, t) => !t ? -1 : seq.findIndex(s => s === t || (t.planId && s.planId === t.planId));
+function nextTarget(){
+  if (S.guide !== "plan") return nextTrailTarget();
+  const seq = planSeq(); return seq.find(s => !s.ok) || HOTEL;
+}
+function drawPlan(){
+  if (!map || !layers.plan) return;
+  layers.plan.clearLayers();
+  if (S.guide !== "plan") return;
+  const seq = planSeq(); if (!seq.length) return;
+  L.polyline(seq.map(s => [s.lat, s.lng]), {color:"#eaa938", weight:4, opacity:.8, dashArray:"2 8", lineCap:"round"}).addTo(layers.plan);
+  seq.forEach((s, i) => L.marker([s.lat, s.lng], {zIndexOffset:900, icon:L.divIcon({className:"", iconSize:[30,30], iconAnchor:[15,15],
+    html:`<div class="ppin${s.ok ? " ok" : ""}${target && target.planId === s.planId ? " cur" : ""}">${s.ok ? "✓" : i + 1}</div>`})})
+    .bindPopup(`<b>${esc(s.name)}</b><br><span class="small">${esc(SLOTS.find(x => x[0] === s.slot)[1])} · ${esc(s.where)}</span>`).addTo(layers.plan));
+}
+function toggleGuide(){
+  if (S.guide === "plan"){ S.guide = "trail"; toast("Guidage du parcours World City Trail."); }
+  else {
+    const seq = planSeq();
+    if (!seq.length){ toast(`Aucune activité avec un lieu dans le planning de ${dayName(todayKey())} : ajoutez-en dans l'onglet Planning (choisissez un lieu).`); return; }
+    S.guide = "plan";
+    const left = seq.filter(s => !s.ok).length;
+    toast(left ? `Suivi du planning de ${dayName(todayKey())} : ${left} activité${left > 1 ? "s" : ""} à venir.` : `Tout le planning de ${dayName(todayKey())} est fait !`);
+  }
+  save(); $("#fPlan").classList.toggle("on", S.guide === "plan"); $("#fPlan").setAttribute("aria-pressed", S.guide === "plan");
+  setTarget(nextTarget()); if (!me && target) map.setView([target.lat, target.lng], 16);
+}
+// Le planning a changé (chez nous ou chez quelqu'un d'autre) : on met le guidage à jour
+function planChanged(){
+  if (!map || S.guide !== "plan") return;
+  const seq = planSeq(), i = idxIn(seq, target);
+  if (target && target.planId && (i < 0 || seq[i].ok)) setTarget(nextTarget());
+  else { if (i >= 0) target = seq[i]; drawPlan(); updateHud(); }
+}
 function setTarget(p){
   target = p; routeC = null; lastRouteAt = 0;
   if (routeL){ map.removeLayer(routeL); routeL = null; }
-  updateHud(); route(true);
+  drawPlan(); updateHud(); route(true);
 }
 function stepTarget(delta){
-  const seq = sequence(); let i = seq.indexOf(target);
+  const seq = guideSeq(); if (!seq.length) return; let i = idxIn(seq, target);
   if (i < 0) i = delta > 0 ? -1 : seq.length;
   i = Math.max(0, Math.min(seq.length-1, i+delta));
   setTarget(seq[i]); if (!me) map.setView([target.lat,target.lng], 17);
@@ -798,8 +856,11 @@ function remaining(){
 }
 function updateHud(){
   if (!target){ $("#hudName").textContent = "Choisissez une étape"; return; }
-  $("#hudK").textContent = target.n ? (target===HOTEL ? "Retour à l'hôtel" : "Prochaine étape · n° "+target.n) : "Destination";
-  $("#hudName").textContent = target.name;
+  if (target.planId){
+    const seq = planSeq(), i = idxIn(seq, target);
+    $("#hudK").textContent = `Planning de ${dayName(target.day)} · ${i + 1}/${seq.length} · ${SLOTS.find(x => x[0] === target.slot)[1]}`;
+  } else $("#hudK").textContent = target.n ? (target===HOTEL ? "Retour à l'hôtel" : "Prochaine étape · n° "+target.n) : "Destination";
+  $("#hudName").textContent = target.planId && target.name !== target.where ? `${target.name} · ${target.where}` : target.name;
   const r = remaining();
   $("#hudDist").textContent = r == null ? "Recherche de votre position…" : `${fmt(r)} · environ ${mins(r)} min à pied`;
 }
@@ -835,7 +896,29 @@ function rotateMe(){
   if (!meMk) return; const el = meMk.getElement(); if (!el) return;
   const h = heading(), cone = el.querySelector(".cone");
   cone.classList.toggle("show", h != null);
-  if (h != null) cone.style.transform = `rotate(${h}deg)`;
+  if (h != null) cone.style.transform = `rotate(${(h + bearNow) % 360}deg)`; // la carte peut être tournée
+}
+// Carte orientée dans le sens de la marche (comme Google Maps)
+let orientOn = false, bearNow = 0, bearRaf = 0;
+function applyBearing(){
+  bearRaf = 0; if (!map || !map.setBearing) return;
+  const h = orientOn ? heading() : null;
+  const want = orientOn ? (h == null ? bearNow : (360 - h) % 360) : 0;
+  if (orientOn && Math.abs(((want - bearNow + 540) % 360) - 180) < 2) return; // évite de trembler
+  bearNow = want; map.setBearing(want);
+  $("#north").hidden = !orientOn && want === 0;
+  $("#north svg").style.transform = `rotate(${want}deg)`;
+  rotateMe();
+}
+const queueBearing = () => { if (orientOn && !bearRaf) bearRaf = requestAnimationFrame(applyBearing); };
+async function toggleOrient(){
+  orientOn = !orientOn;
+  $("#fOrient").classList.toggle("on", orientOn); $("#fOrient").setAttribute("aria-pressed", orientOn);
+  if (!orientOn){ applyBearing(); toast("Nord en haut."); return; }
+  if (!compassOn) await enableCompass(true);
+  if (me) setFollow(true);
+  applyBearing();
+  toast(heading() == null ? "Marchez quelques pas : la carte s'orientera dès que votre direction sera connue." : "La carte suit votre direction.");
 }
 const CARD = ["le nord","le nord-est","l'est","le sud-est","le sud","le sud-ouest","l'ouest","le nord-ouest"];
 function side(p){
@@ -866,16 +949,21 @@ function onPos(pos){
     accC = L.circle([me.lat,me.lng], {radius:c.accuracy, color:"#1a73e8", weight:1, fillOpacity:.08, interactive:false}).addTo(map);
     if (distM(me, HOTEL) > 20000) banner("Vous semblez loin de Strasbourg : la carte vous suit quand même, les distances seront grandes.");
   } else { meMk.setLatLng([me.lat,me.lng]); accC.setLatLng([me.lat,me.lng]).setRadius(c.accuracy); }
-  rotateMe();
+  rotateMe(); queueBearing();
   if (follow) map.setView([me.lat,me.lng], Math.max(map.getZoom(),17), {animate:true});
-  if (!target) setTarget(nextTrailTarget());
+  if (!target) setTarget(nextTarget());
   // arrivée
   if (target && distM(me,target) < 35){
-    if (target !== HOTEL && TRAIL.includes(target)){
+    if (target.planId){
+      const x = (S.plan[target.day] || []).find(i => i.id === target.planId);
+      if (x && !x.ok){ x.ok = true; sync("put", target.day, [x]); save(); }
+      toast(`Vous y êtes : ${target.name}. Cochée dans le planning.`);
+      setTarget(nextTarget());
+    } else if (target !== HOTEL && TRAIL.includes(target)){
       if (!S.done.includes(target.id)) S.done.push(target.id);
       save(); renderParcours(); toast(`Étape ${target.n} atteinte : ${target.name} !`);
-      setTarget(nextTrailTarget());
-    } else if (target !== HOTEL){ toast(`Vous y êtes : ${target.name}`); setTarget(nextTrailTarget()); }
+      setTarget(nextTarget());
+    } else if (target !== HOTEL){ toast(`Vous y êtes : ${target.name}`); setTarget(nextTarget()); }
   }
   route(false); updateHud(); updateNearby();
 }
@@ -897,18 +985,21 @@ function onOri(e){
   else if (e.absolute && e.alpha != null) h = 360 - e.alpha;
   if (h == null) return;
   const ang = (screen.orientation && screen.orientation.angle) || 0;
-  compassH = (h + ang) % 360; compassAt = Date.now(); rotateMe();
+  compassH = (h + ang) % 360; compassAt = Date.now(); rotateMe(); queueBearing();
 }
 async function toggleCompass(){
   if (compassOn){ compassOn = false; $("#fCompass").classList.remove("on"); rotateMe(); return; }
+  if (await enableCompass(false)) toast("Boussole activée : la flèche bleue montre où vous regardez.");
+}
+async function enableCompass(quiet){
   try {
     if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"){
       if (await DeviceOrientationEvent.requestPermission() !== "granted") throw 0;
     }
     window.addEventListener("deviceorientationabsolute", onOri, true);
     window.addEventListener("deviceorientation", onOri, true);
-    compassOn = true; $("#fCompass").classList.add("on"); toast("Boussole activée : la flèche bleue montre où vous regardez.");
-  } catch(e){ toast("Boussole indisponible sur ce téléphone."); }
+    compassOn = true; $("#fCompass").classList.add("on"); return true;
+  } catch(e){ if (!quiet) toast("Boussole indisponible sur ce téléphone."); return false; }
 }
 
 // ================= Navigation =================
@@ -923,7 +1014,7 @@ function show(v){
     initMap(); syncLayers();
     setTimeout(() => { map.invalidateSize(); if (!me && target) map.setView([target.lat,target.lng], 16); }, 60);
     startGps(); keepAwake();
-    if (!target) setTarget(nextTrailTarget());
+    if (!target) setTarget(nextTarget());
     updateNearby();
   } else { window.scrollTo(0,0); }
 }
@@ -944,6 +1035,9 @@ $("#tPrev").addEventListener("click", () => stepTarget(-1));
 $("#tNext").addEventListener("click", () => stepTarget(1));
 $("#fFollow").addEventListener("click", () => { if (!me){ toast("Position pas encore trouvée…"); startGps(); return; } setFollow(true); });
 $("#fCompass").addEventListener("click", toggleCompass);
+$("#fOrient").addEventListener("click", toggleOrient);
+$("#north").addEventListener("click", () => { if (orientOn) toggleOrient(); else applyBearing(); });
+$("#fPlan").addEventListener("click", () => { initMap(); toggleGuide(); });
 $("#sheetH").addEventListener("click", () => $("#sheet").classList.toggle("open"));
 // Filtres (carte, adresses) et planning
 $("#mCats").addEventListener("click", e => { const b = e.target.closest("[data-mcat]"); if (!b) return; const k = b.dataset.mcat;

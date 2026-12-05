@@ -1130,7 +1130,10 @@ const standalone = navigator.standalone === true || matchMedia("(display-mode: s
 const iosSafari = /iP(hone|ad|od)/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
 if (iosSafari && !standalone && !load("inst", false)) $("#inst").hidden = false;
 $("#instX").addEventListener("click", () => { $("#inst").hidden = true; put("inst", true); });
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", {updateViaCache:"none"}).then(reg => {
+  // au retour sur l'appli, on regarde s'il y a une nouvelle version
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update().catch(() => {}); });
+}).catch(() => {});
 }
 </script>
 <script type="module" src="famille.js"></script>

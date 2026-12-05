@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Figtree:wght@400;600;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="album.css?v=12">
+<link rel="stylesheet" href="album.css?v=13">
 <style>
 /* Page à partager : seulement l'album, comme un carnet de souvenirs de Noël. */
 :root{--bg:#fbf6ee;--ink:#2b1f19;--muted:#8a7a6e;--red:#a3122f;--red2:#7e0d23;--gold:#eaa938;--fir:#14503a}
@@ -73,7 +73,7 @@ footer b{display:block;font:800 22px "Grenze Gotisch",Georgia,serif;color:var(--
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getFirestore, collection, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { renderGrid, lightbox, wireGrid, sortPhotos, readFull } from "./album-ui.js?v=12";
+import { renderGrid, lightbox, wireGrid, sortPhotos, readFull } from "./album-ui.js?v=13";
 
 const $ = s => document.querySelector(s);
 $("#snow").innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 3.9 + 2) % 100}%;width:${3 + i % 4}px;height:${3 + i % 4}px;animation-duration:${6 + i % 5 * 1.7}s;animation-delay:-${(i * 0.9) % 8}s;--dx:${(i % 2 ? 1 : -1) * (10 + i % 3 * 12)}px"></i>`).join("");

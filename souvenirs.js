@@ -3,7 +3,7 @@
 // le compte famille) ; albums/{clé}/photos (miniature + légende) et
 // albums/{clé}/full (photo en grand) sont lisibles par ceux qui ont le lien de partage.
 import { doc, getDoc, getDocFromServer, setDoc, updateDoc, collection, onSnapshot, writeBatch, Bytes } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { renderGrid, lightbox, wireGrid, sortPhotos, readFull, FULL_PARTS } from "./album-ui.js?v=12";
+import { renderGrid, lightbox, wireGrid, sortPhotos, readFull, FULL_PARTS } from "./album-ui.js?v=13";
 
 const $ = s => document.querySelector(s);
 const EMPTY = `<div class="al-empty"><b>L'album est encore vide</b>Ajoutez la première photo du séjour : tout le monde la verra aussitôt.</div>`;

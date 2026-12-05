@@ -14,11 +14,25 @@ export const sortPhotos = list => list.sort((a, b) => (a.taken - b.taken) || (a.
 // Grille par jour du séjour
 export function renderGrid(el, photos, emptyHtml){
   if (!photos.length) { el.innerHTML = emptyHtml; return; }
+  // forme de chaque photo : « wide » (en largeur, toute la ligne), « pair » (en hauteur, par deux),
+  // « solo » (en hauteur mais seule sur sa ligne : mise en avant au centre)
+  const kind = new Map(); let pend = [], cur = "", np = 0;
+  const flush = () => { pend.forEach(q => kind.set(q, pend.length === 2 ? "pair" : "solo")); pend = []; };
+  for (const p of photos) {
+    const d = DAYF.format(new Date(p.taken || p.t || Date.now()));
+    if (d !== cur) { flush(); cur = d; }
+    if ((+p.w || 4) / (+p.h || 3) > 1.15) { flush(); kind.set(p, "wide"); }
+    // de temps en temps, une photo en hauteur mise en avant, pour varier (sans casser l'ordre)
+    else if (!pend.length && ++np % 3 === 0) kind.set(p, "solo");
+    else { pend.push(p); if (pend.length === 2) flush(); }
+  }
+  flush();
   let html = "", day = "", i = 0;
   for (const p of photos) {
     const d = DAYF.format(new Date(p.taken || p.t || Date.now()));
     if (d !== day) { if (day) html += "</div>"; day = d; html += `<h3 class="al-day"><span>${esc(cap1(d))}</span></h3><div class="al-grid">`; }
-    html += `<button class="al-ph" data-ph="${esc(p.id)}" style="--r:${ROT[i++ % ROT.length]}deg">`
+    const k = kind.get(p), ar = k === "wide" ? Math.min(2, Math.max(4 / 3, (+p.w || 4) / (+p.h || 3))).toFixed(3) : "0.8";
+    html += `<button class="al-ph ${k}" data-ph="${esc(p.id)}" style="--r:${ROT[i++ % ROT.length] * (k === "pair" ? 1 : .5)}deg;--ar:${ar}">`
       + `<img src="${safe(p.thumb)}" alt="${esc(p.cap || "Photo du séjour")}" width="${+p.w || 4}" height="${+p.h || 3}" loading="lazy" decoding="async">`
       + `<span class="cap${p.cap ? "" : " none"}">${esc(p.cap || "")}</span><small>${[p.taken ? HOURF.format(new Date(p.taken)) : "", esc(p.by || "")].filter(Boolean).join(" · ")}</small></button>`;
   }

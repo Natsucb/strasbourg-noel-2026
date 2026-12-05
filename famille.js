@@ -1,9 +1,9 @@
-// Mot de passe d'accès + partage de position entre nous 4.
-// Firebase : un compte « famille » commun (Authentication) et une collection
-// « positions » (Firestore), lisible seulement une fois connecté.
+// Mot de passe d'accès, partage de position et planning commun entre nous 4.
+// Firebase : un compte « famille » commun (Authentication) et deux collections
+// Firestore, « positions » et « planning », lisibles seulement une fois connecté.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getFirestore, initializeFirestore, persistentLocalCache, collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 // À remplir avec la configuration du projet Firebase (elle n'est pas secrète :
 // c'est le mot de passe et les règles Firestore qui protègent les positions).
@@ -28,7 +28,9 @@ else start();
 function start(){
   const app = initializeApp(CONFIG);
   const auth = getAuth(app);
-  const db = getFirestore(app);
+  // Cache local : le planning s'affiche et se modifie même sans réseau,
+  // les changements partent dès que la connexion revient.
+  let db; try { db = initializeFirestore(app, { localCache: persistentLocalCache() }); } catch (e) { db = getFirestore(app); }
   const COLORS = ["#d62d4f", "#1f7ae0", "#e08a00", "#7b3fc4", "#0f9d74", "#c2185b"];
   let user = null, unsub = null, watch = null, last = null, lastSent = 0, sentAt = null;
   const others = new Map(); // id -> {data, marker}
@@ -57,7 +59,7 @@ function start(){
     user = u;
     if (!u) { document.documentElement.classList.add("lock"); ls.set("ok", false); stopAll(); return; }
     unlock(); $("#fFam").hidden = false; $("#famMe").textContent = myName();
-    listen();
+    listen(); listenPlan();
     if (ls.get("share", true)) startShare();
     renderSwitch();
   });
@@ -78,6 +80,7 @@ function start(){
   function stopAll(){
     if (watch != null) navigator.geolocation.clearWatch(watch); watch = null;
     if (unsub) unsub(); unsub = null;
+    if (unsubPlan) unsubPlan(); unsubPlan = null; window.sxPlanSync = null; planState("");
     others.forEach(o => o.marker && o.marker.remove()); others.clear();
     $("#fFam").hidden = true;
   }
@@ -171,5 +174,75 @@ function start(){
     if (!confirm("Te déconnecter ? Ta position ne sera plus partagée.")) return;
     await stopShare(); await signOut(auth);
   });
+  // ---------- Planning commun ----------
+  // Une fiche par activité (collection « planning ») : deux personnes peuvent
+  // ajouter ou cocher en même temps sans s'écraser.
+  const DAYS = ["sam", "dim", "lun"];
+  let unsubPlan = null, planReady = false;
+  const clean = (day, x) => ({ day, slot: x.slot, text: String(x.text || "").slice(0, 200), place: String(x.place || "").slice(0, 40),
+                               ok: !!x.ok, o: typeof x.o === "number" ? x.o : Date.now(), by: myName() });
+  const planSync = {
+    async put(day, items){
+      if (!items || !items.length) return;
+      const b = writeBatch(db);
+      items.forEach(x => b.set(doc(db, "planning", x.id), clean(day, x)));
+      try { await b.commit(); } catch (e) { toast("Le planning n'a pas pu être enregistré pour tous."); }
+    },
+    async del(ids){
+      if (!ids || !ids.length) return;
+      const b = writeBatch(db);
+      ids.forEach(id => b.delete(doc(db, "planning", id)));
+      try { await b.commit(); } catch (e) {}
+    },
+    async replace(oldPlan, newPlan){
+      const b = writeBatch(db);
+      DAYS.forEach(d => (oldPlan[d] || []).forEach(x => b.delete(doc(db, "planning", x.id))));
+      DAYS.forEach(d => (newPlan[d] || []).forEach(x => b.set(doc(db, "planning", x.id), clean(d, x))));
+      try { await b.commit(); } catch (e) {}
+    },
+  };
+  function planState(txt, off){ const el = $("#pSync"); if (!el) return; el.textContent = txt; el.classList.toggle("off", !!off); }
+
+  function listenPlan(){
+    if (unsubPlan) return;
+    window.sxPlanSync = planSync;
+    planState("Connexion au planning commun…", true);
+    let first = true;
+    unsubPlan = onSnapshot(collection(db, "planning"), { includeMetadataChanges: true }, snap => {
+      // Une seule fois par téléphone : on verse l'ancien planning de ce téléphone dans le planning commun
+      // (sans doublons), pour ne rien perdre de ce qui avait été préparé avant.
+      if (!snap.metadata.fromCache && !ls.get("planMerged", false)) {
+        ls.set("planMerged", true);
+        const have = new Set(snap.docs.map(d => { const v = d.data(); return v.day + "|" + v.slot + "|" + v.text; }));
+        const local = (window.sxPlanLocal && window.sxPlanLocal()) || {};
+        const t0 = Date.now(); let i = 0;
+        DAYS.forEach(d => {
+          const add = (local[d] || []).filter(x => x && x.text && !have.has(d + "|" + x.slot + "|" + x.text)).map(x => ({ ...x, o: t0 + i++ }));
+          if (add.length) planSync.put(d, add);
+        });
+      }
+      if (snap.metadata.fromCache && !planReady && snap.empty) return; // on attend le serveur avant d'afficher un planning vide
+
+      const plan = { sam: [], dim: [], lun: [] };
+      snap.forEach(d => {
+        const v = d.data(); if (!plan[v.day]) return;
+        plan[v.day].push({ id: d.id, slot: v.slot, text: v.text, place: v.place || "", ok: !!v.ok, o: v.o || 0 });
+      });
+      DAYS.forEach(d => plan[d].sort((a, b) => a.o - b.o || (a.id < b.id ? -1 : 1)));
+      planReady = true;
+      window.sxPlanApply && window.sxPlanApply(plan);
+
+      // Prévenir quand quelqu'un d'autre change quelque chose
+      if (!first && !snap.metadata.hasPendingWrites) {
+        const who = new Set();
+        snap.docChanges().forEach(c => { if (c.type !== "removed") { const b = c.doc.data().by; if (b && b !== myName()) who.add(b); } });
+        if (who.size) toast(`${[...who].join(" et ")} a modifié le planning.`);
+      }
+      first = false;
+      planState(snap.metadata.fromCache ? "Hors ligne : vos changements partiront dès le retour du réseau." :
+                snap.metadata.hasPendingWrites ? "Envoi en cours…" : "Planning commun, à jour en direct.", snap.metadata.fromCache);
+    }, () => planState("Planning commun indisponible (règles Firebase à mettre à jour ?).", true));
+  }
+
   function toast(m){ const t = $("#toast"); if (!t) return; t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 4500); }
 }

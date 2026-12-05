@@ -87,6 +87,8 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .hscroll .chip{flex:none}
 .chip.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 /* Planning */
+.sync{font-size:13px;color:#2e6b4f;margin:-4px 0 10px;min-height:1em}
+.sync.off{color:#9a5b00}
 .days{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
 .days button{border:0;background:none;border-radius:10px;min-height:54px;font-weight:800;font-size:15px;line-height:1.15;color:var(--muted)}
 .days button small{display:block;font-weight:600;font-size:12px}
@@ -349,7 +351,8 @@ html.lock #gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:cen
 
   <section id="v-planning" class="wrap" hidden>
     <h2>Notre planning</h2>
-    <p class="small">Pour chaque jour, ajoutez vos envies du matin au soir. Tout reste enregistré sur ce téléphone ; « Envoyer le planning » donne un lien à partager avec la famille.</p>
+    <p class="small">Pour chaque jour, ajoutez vos envies du matin au soir. Le planning est commun à toute la famille : ce que l'un ajoute, coche ou supprime apparaît tout de suite chez les autres.</p>
+    <p class="sync" id="pSync"></p>
     <div class="days" id="days"></div>
     <div id="slots"></div>
     <div class="form">
@@ -360,22 +363,20 @@ html.lock #gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:cen
     </div>
     <div class="row-btns">
       <button class="btn" id="pIdeas">Remplir avec nos idées</button>
-      <button class="btn" id="pShare">Envoyer le planning</button>
-      <button class="btn" id="pPaste">Coller un lien reçu</button>
       <button class="btn" id="pClear">Vider ce jour</button>
     </div>
   </section>
 
   <section id="v-infos" class="wrap info" hidden>
     <h2>Infos pratiques</h2>
-    <p><b>En application sur iPhone :</b> ouvrez le site dans Safari, touchez Partager (le carré avec une flèche), puis « Sur l'écran d'accueil » et « Ajouter ». L'icône du sapin apparaît sur l'écran d'accueil : le site s'ouvre alors en plein écran, sans barre d'adresse. Sur Android (Chrome) : menu ⋮ puis « Ajouter à l'écran d'accueil ». Attention, l'application garde son propre planning, séparé de celui de Safari : pour le récupérer, utilisez « Envoyer le planning » dans Safari, copiez le lien, puis « Coller un lien reçu » dans l'application.</p>
+    <p><b>En application sur iPhone :</b> ouvrez le site dans Safari, touchez Partager (le carré avec une flèche), puis « Sur l'écran d'accueil » et « Ajouter ». L'icône du sapin apparaît sur l'écran d'accueil : le site s'ouvre alors en plein écran, sans barre d'adresse. Sur Android (Chrome) : menu ⋮ puis « Ajouter à l'écran d'accueil ». Le planning est le même dans l'application et dans Safari : il suffit d'entrer le mot de passe.</p>
     <p><b>Marchés de Noël :</b> du vendredi 27 novembre au jeudi 24 décembre 2026, 11 h 30-21 h. Nocturnes jusqu'à 22 h les 11, 12, 18 et 19 décembre ; fermeture à 18 h le 24. Entrée gratuite.</p>
     <p><b>Budget sur les marchés</b> (prix relevés par un guide, à titre indicatif) : vin chaud ou jus chaud 4-5 € le petit verre, 5-6 € le grand, plus 1 € de gobelet consigné (rendu si vous le rapportez, ou souvenir si vous le gardez) ; bretzel nature environ 4 € ; tarte flambée 7-10 € ; bredele 6-10 € les 100 g.</p>
     <p><b>Où manger sur les marchés :</b> le plus gourmand est le Quai des saveurs (terrasse du Palais Rohan et place du Marché-aux-Poissons). Broglie, la Cathédrale et la Petite France ont les classiques. Le Carré d'Or et le Marché OFF n'ont presque rien. Place Kléber, la restauration est retirée le week-end.</p>
     <p><b>Nouveautés 2026 :</b> patinoire dans la cour du Palais Rohan (8 €, 7 € moins de 12 ans, gants obligatoires 5 €), nouvelle arche du Christkindelsmärik, façade de l'Hôtel de Ville par Victor Weinsanto, installations de feu de la Compagnie Carabosse en Petite France.</p>
     <p><b>Tram :</b> pendant le marché, les arrêts Broglie, Langstross-Grand'Rue et Alt Winmärik ne sont pas desservis. L'hôtel est à côté de l'arrêt Ancienne Synagogue-Les Halles.</p>
     <p><b>La carte en direct :</b> ouvrez l'onglet Carte, acceptez la localisation. Le trajet à pied vers la prochaine étape se dessine, et les lieux sympas sur le chemin s'affichent en bas avec leur côté (à gauche, à droite…). Le téléphone vibre quand vous passez à moins de 60 m d'un lieu. Le bouton boussole oriente la flèche dans le sens où vous regardez.</p>
-    <p><b>Le planning :</b> dans l'onglet Planning, ajoutez vos activités du samedi, du dimanche et du lundi, ou partez de nos idées. Chaque téléphone garde son planning ; « Envoyer le planning » crée un lien qui le recopie sur le téléphone de celui qui l'ouvre.</p>
+    <p><b>Le planning :</b> dans l'onglet Planning, ajoutez vos activités du samedi, du dimanche et du lundi, ou partez de nos idées. Le planning est partagé entre tous les téléphones connectés avec le mot de passe, et se met à jour en direct. Sans réseau, vos changements sont gardés et envoyés dès que la connexion revient.</p>
     <p><b>Marchés de quartier pendant votre séjour :</b> Hautepierre (du 6 au 9 décembre, tram A ou D) et les créateurs de la Semencerie au Port du Rhin (après-midi des 6 et 7 décembre, à confirmer). Ils sont dans les Adresses, marqués « hors centre ».</p>
     <ul>
       <li>Places Cathédrale et Broglie bondées l'après-midi et le samedi : y aller dès 11 h 30.</li>
@@ -403,7 +404,7 @@ html.lock #gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:cen
 </div></div>
 <div class="modal" id="mImp" hidden><div class="box">
   <h3>Planning reçu</h3><p class="small" id="mImpTxt"></p>
-  <div class="row-btns"><button class="btn go" id="mImpOk">Remplacer le mien</button><button class="btn" id="mImpNo">Garder le mien</button></div>
+  <div class="row-btns"><button class="btn go" id="mImpOk">Remplacer</button><button class="btn" id="mImpNo">Garder l'actuel</button></div>
 </div></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -668,9 +669,18 @@ function renderPlanning(){
   save();
 }
 function addPlan(day, slot, text, place){
-  (S.plan[day] = S.plan[day] || []).push({id:uid(), slot, text, place:place||"", ok:false});
-  save(); renderPlanning();
+  const x = {id:uid(), slot, text, place:place||"", ok:false, o:Date.now()};
+  (S.plan[day] = S.plan[day] || []).push(x);
+  sync("put", day, [x]); save(); renderPlanning();
 }
+// Planning commun : famille.js (Firebase) envoie chaque changement aux autres
+// et appelle sxPlanApply quand quelqu'un modifie le planning.
+function sync(op, ...a){ const r = window.sxPlanSync; if (r && r[op]) r[op](...a); }
+window.sxPlanLocal = () => S.plan;
+window.sxPlanApply = plan => {
+  S.plan = plan; save();
+  if (S.view === "planning") renderPlanning();
+};
 function openAdd(id){
   const p = placeById(id); if (!p) return;
   mAddId = id; mDay = pDay;
@@ -682,25 +692,18 @@ function renderAddModal(){
   $("#mDays").innerHTML = DAYS.map(([k,l,d]) => `<button data-mday="${k}" class="${mDay===k?"on":""}">${l}<small>${d}</small></button>`).join("");
   $("#mSlots").innerHTML = SLOTS.map(([k,l]) => `<button class="chip ${mSlot===k?"sel":""}" data-mslot="${k}">${l}</button>`).join("");
 }
-// Partage : le planning voyage dans le lien (#plan=…)
+// Anciens liens de planning (#plan=…) : ils peuvent encore remplacer le planning commun
 const enc = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const dec = s => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))));
-async function sharePlan(){
-  const slim = {}; Object.keys(S.plan).forEach(d => slim[d] = S.plan[d].map(x => [x.slot, x.text, x.place]));
-  const url = location.origin + location.pathname + "#plan=" + enc(slim);
-  try { if (navigator.share){ await navigator.share({title:"Notre planning à Strasbourg", url}); return; } } catch(e){ if (e && e.name === "AbortError") return; }
-  try { await navigator.clipboard.writeText(url); toast("Lien copié : collez-le dans votre conversation familiale."); }
-  catch(e){ prompt("Copiez ce lien :", url); }
-}
 let pending = null;
 function checkImport(){
   const m = location.hash.match(/^#plan=([\w-]+)$/); if (!m) return;
   try {
     const slim = dec(m[1]); const plan = {sam:[],dim:[],lun:[]};
-    Object.keys(plan).forEach(d => (slim[d]||[]).forEach(a => { if (Array.isArray(a) && SLOTS.some(s => s[0]===a[0])) plan[d].push({id:uid(), slot:a[0], text:String(a[1]).slice(0,200), place:BYID[a[2]]?a[2]:"", ok:false}); }));
+    Object.keys(plan).forEach(d => (slim[d]||[]).forEach(a => { if (Array.isArray(a) && SLOTS.some(s => s[0]===a[0])) plan[d].push({id:uid(), slot:a[0], text:String(a[1]).slice(0,200), place:BYID[a[2]]?a[2]:"", ok:false, o:Date.now()+plan[d].length}); }));
     pending = plan;
     const n = Object.values(plan).reduce((t,a) => t + a.length, 0);
-    $("#mImpTxt").textContent = `Ce lien contient un planning de ${n} activités (samedi ${plan.sam.length}, dimanche ${plan.dim.length}, lundi ${plan.lun.length}). Voulez-vous remplacer celui de ce téléphone ?`;
+    $("#mImpTxt").textContent = `Ce lien contient un planning de ${n} activités (samedi ${plan.sam.length}, dimanche ${plan.dim.length}, lundi ${plan.lun.length}). Voulez-vous remplacer le planning commun de la famille ?`;
     $("#mImp").hidden = false;
   } catch(e){ toast("Ce lien de planning est illisible."); }
   history.replaceState(null, "", location.pathname);
@@ -921,8 +924,8 @@ $("#mCats").addEventListener("click", e => { const b = e.target.closest("[data-m
 $("#aCats").addEventListener("click", e => { const b = e.target.closest("[data-acat]"); if (!b) return; S.aCat = b.dataset.acat; renderAdresses(); });
 $("#aSearch").addEventListener("input", renderAdresses);
 $("#days").addEventListener("click", e => { const b = e.target.closest("[data-day]"); if (!b) return; pDay = S.day = b.dataset.day; renderPlanning(); });
-$("#slots").addEventListener("change", e => { const c = e.target.closest("[data-pok]"); if (!c) return; const x = S.plan[pDay].find(i => i.id === c.dataset.pok); if (x){ x.ok = c.checked; renderPlanning(); } });
-$("#slots").addEventListener("click", e => { const b = e.target.closest("[data-pdel]"); if (!b) return; S.plan[pDay] = S.plan[pDay].filter(i => i.id !== b.dataset.pdel); renderPlanning(); });
+$("#slots").addEventListener("change", e => { const c = e.target.closest("[data-pok]"); if (!c) return; const x = S.plan[pDay].find(i => i.id === c.dataset.pok); if (x){ x.ok = c.checked; sync("put", pDay, [x]); renderPlanning(); } });
+$("#slots").addEventListener("click", e => { const b = e.target.closest("[data-pdel]"); if (!b) return; S.plan[pDay] = S.plan[pDay].filter(i => i.id !== b.dataset.pdel); sync("del", [b.dataset.pdel]); renderPlanning(); });
 $("#fSlot").innerHTML = SLOTS.map(([k,l]) => `<option value="${k}">${l}</option>`).join("");
 $("#fPlace").innerHTML = `<option value="">Lieu (facultatif)</option><option value="hotel">Hôtel</option>` +
   TRAIL.map(s => `<option value="${s.id}">Étape ${s.n} · ${esc(s.name)}</option>`).join("") +
@@ -936,14 +939,15 @@ $("#fAdd").addEventListener("click", () => {
 });
 $("#pIdeas").addEventListener("click", () => {
   const have = new Set(S.plan[pDay].map(x => x.text));
-  IDEAS[pDay].forEach(([slot, text, ref]) => { if (!have.has(text)) S.plan[pDay].push({id:uid(), slot, text, place:refId(ref), ok:false}); });
+  const t0 = Date.now(), add = [];
+  IDEAS[pDay].forEach(([slot, text, ref], i) => { if (!have.has(text)) add.push({id:uid(), slot, text, place:refId(ref), ok:false, o:t0+i}); });
+  S.plan[pDay].push(...add); sync("put", pDay, add);
   renderPlanning(); toast("Idées ajoutées : supprimez ce qui ne vous tente pas.");
 });
-$("#pShare").addEventListener("click", sharePlan);
 let clearArm = 0;
 $("#pClear").addEventListener("click", () => {
   if (Date.now() - clearArm > 3000){ clearArm = Date.now(); $("#pClear").textContent = "Sûr ? Toucher encore"; setTimeout(() => $("#pClear").textContent = "Vider ce jour", 3000); return; }
-  S.plan[pDay] = []; clearArm = 0; $("#pClear").textContent = "Vider ce jour"; renderPlanning();
+  sync("del", S.plan[pDay].map(x => x.id)); S.plan[pDay] = []; clearArm = 0; $("#pClear").textContent = "Vider ce jour"; renderPlanning();
 });
 $("#mDays").addEventListener("click", e => { const b = e.target.closest("[data-mday]"); if (b){ mDay = b.dataset.mday; renderAddModal(); } });
 $("#mSlots").addEventListener("click", e => { const b = e.target.closest("[data-mslot]"); if (b){ mSlot = b.dataset.mslot; renderAddModal(); } });
@@ -951,7 +955,7 @@ $("#mAddOk").addEventListener("click", () => { const p = BYID[mAddId]; addPlan(m
   toast(`${p.name} ajouté : ${DAYS.find(d=>d[0]===mDay)[1]}, ${SLOTS.find(s=>s[0]===mSlot)[1].toLowerCase()}.`); });
 $("#mAddNo").addEventListener("click", () => $("#mAdd").hidden = true);
 $("#mAdd").addEventListener("click", e => { if (e.target.id === "mAdd") $("#mAdd").hidden = true; });
-$("#mImpOk").addEventListener("click", () => { S.plan = pending; pending = null; $("#mImp").hidden = true; save(); show("planning"); toast("Planning importé."); });
+$("#mImpOk").addEventListener("click", () => { sync("replace", S.plan, pending); S.plan = pending; pending = null; $("#mImp").hidden = true; save(); show("planning"); toast("Planning importé."); });
 $("#mImpNo").addEventListener("click", () => { pending = null; $("#mImp").hidden = true; });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches(".item[data-go]")) goTo(e.target.dataset.go); });
 
@@ -982,11 +986,6 @@ const standalone = navigator.standalone === true || matchMedia("(display-mode: s
 const iosSafari = /iP(hone|ad|od)/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
 if (iosSafari && !standalone && !load("inst", false)) $("#inst").hidden = false;
 $("#instX").addEventListener("click", () => { $("#inst").hidden = true; put("inst", true); });
-$("#pPaste").addEventListener("click", () => {
-  const t = prompt("Collez ici le lien du planning reçu :"); if (!t) return;
-  const m = t.match(/#plan=([w-]+)/); if (!m) { toast("Ce n’est pas un lien de planning."); return; }
-  history.replaceState(null, "", location.pathname + "#plan=" + m[1]); checkImport();
-});
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>

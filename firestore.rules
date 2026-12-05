@@ -1,12 +1,22 @@
 rules_version = '2';
 // Collé dans Firebase › Firestore › Règles (projet strasbourg-noel).
-// Seul le compte « famille » (connecté avec le mot de passe) peut lire ou écrire les positions.
+// Seul le compte « famille » (connecté avec le mot de passe) peut lire ou écrire les positions et le planning.
 service cloud.firestore {
   match /databases/{database}/documents {
     function famille() { return request.auth != null && request.auth.token.email == 'famille@strasbourg-noel.local'; }
     match /positions/{id} {
       allow read, delete: if famille();
       allow create, update: if famille() && request.resource.data.keys().hasOnly(['name', 'lat', 'lng', 'acc', 't']) && request.resource.data.name is string && request.resource.data.name.size() <= 20 && request.resource.data.lat is number && request.resource.data.lng is number;
+    }
+    match /planning/{id} {
+      allow read, delete: if famille();
+      allow create, update: if famille() && request.resource.data.keys().hasOnly(['day', 'slot', 'text', 'place', 'ok', 'o', 'by'])
+        && request.resource.data.day in ['sam', 'dim', 'lun']
+        && request.resource.data.slot in ['matin', 'midi', 'aprem', 'soir']
+        && request.resource.data.text is string && request.resource.data.text.size() <= 200
+        && request.resource.data.place is string && request.resource.data.place.size() <= 40
+        && request.resource.data.ok is bool && request.resource.data.o is number
+        && request.resource.data.by is string && request.resource.data.by.size() <= 20;
     }
     match /{document=**} { allow read, write: if false; }
   }

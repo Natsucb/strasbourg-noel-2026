@@ -784,7 +784,7 @@ function renderMapChips(){
 }
 function syncLayers(){
   renderMapChips(); if (!map) return;
-  Object.keys(layers).forEach(c => { if (c === "plan") return; (c === "trail" ? S.trail : S.cats[c]) ? map.addLayer(layers[c]) : map.removeLayer(layers[c]); });
+  Object.keys(layers).forEach(c => { if (c === "plan") return; (c === "trail" ? S.trail && S.guide !== "plan" : S.cats[c]) ? map.addLayer(layers[c]) : map.removeLayer(layers[c]); });
 }
 function setFollow(v){ follow = v; $("#fFollow").classList.toggle("on", v); if (v && me) map.setView([me.lat,me.lng], Math.max(map.getZoom(),17)); }
 document.addEventListener("sx-free", () => setFollow(false));
@@ -810,12 +810,14 @@ function nextTarget(){
 function drawPlan(){
   if (!map || !layers.plan) return;
   layers.plan.clearLayers();
-  if (S.guide !== "plan") return;
-  const seq = planSeq(); if (!seq.length) return;
-  L.polyline(seq.map(s => [s.lat, s.lng]), {color:"#eaa938", weight:4, opacity:.8, dashArray:"2 8", lineCap:"round"}).addTo(layers.plan);
-  seq.forEach((s, i) => L.marker([s.lat, s.lng], {zIndexOffset:900, icon:L.divIcon({className:"", iconSize:[30,30], iconAnchor:[15,15],
-    html:`<div class="ppin${s.ok ? " ok" : ""}${target && target.planId === s.planId ? " cur" : ""}">${s.ok ? "✓" : i + 1}</div>`})})
-    .bindPopup(`<b>${esc(s.name)}</b><br><span class="small">${esc(SLOTS.find(x => x[0] === s.slot)[1])} · ${esc(s.where)}</span>`).addTo(layers.plan));
+  // en mode planning, on masque le parcours (étapes et pointillés) pour ne garder que la destination
+  if (layers.trail){ if (S.guide === "plan" || !S.trail) map.removeLayer(layers.trail); else map.addLayer(layers.trail); }
+  if (S.guide !== "plan" || !target || !target.planId) return;
+  // seulement la prochaine destination ; le trajet à pied est tracé par route()
+  const seq = planSeq(), i = idxIn(seq, target);
+  L.marker([target.lat, target.lng], {zIndexOffset:900, icon:L.divIcon({className:"", iconSize:[30,30], iconAnchor:[15,15],
+    html:`<div class="ppin cur">${i + 1}</div>`})})
+    .bindPopup(`<b>${esc(target.name)}</b><br><span class="small">${esc(SLOTS.find(x => x[0] === target.slot)[1])} · ${esc(target.where)}</span>`).addTo(layers.plan);
 }
 function toggleGuide(){
   if (S.guide === "plan"){ S.guide = "trail"; toast("Guidage du parcours World City Trail."); }
@@ -886,7 +888,7 @@ async function route(force){
     L.polyline(routeC.map(c=>[c.lat,c.lng]), {color:"#fff", weight:10, opacity:.9}),
     L.polyline(routeC.map(c=>[c.lat,c.lng]), {color:"#1a73e8", weight:6}),
   ]).addTo(map);
-  updateHud(); updateNearby();
+  updateHud(); updateNearby(); queueBearing();
 }
 function heading(){
   if (compassOn && compassH != null && Date.now()-compassAt < 3000) return compassH;
@@ -898,27 +900,47 @@ function rotateMe(){
   cone.classList.toggle("show", h != null);
   if (h != null) cone.style.transform = `rotate(${(h + bearNow) % 360}deg)`; // la carte peut être tournée
 }
-// Carte orientée dans le sens de la marche (comme Google Maps)
-let orientOn = false, bearNow = 0, bearRaf = 0;
-function applyBearing(){
-  bearRaf = 0; if (!map || !map.setBearing) return;
-  const h = orientOn ? heading() : null;
-  const want = orientOn ? (h == null ? bearNow : (360 - h) % 360) : 0;
-  if (orientOn && Math.abs(((want - bearNow + 540) % 360) - 180) < 2) return; // évite de trembler
-  bearNow = want; map.setBearing(want);
-  $("#north").hidden = !orientOn && want === 0;
-  $("#north svg").style.transform = `rotate(${want}deg)`;
+// Carte orientée vers la direction à prendre (le trajet vers la prochaine destination en haut)
+let orientOn = false, bearNow = 0, bearAnim = 0;
+function goDir(){
+  if (!me || !target) return null;
+  if (distM(me, target) < 15) return null; // presque arrivé : on ne bouge plus
+  const c = routeC && routeC.length > 1 ? routeC : null;
+  if (!c) return bearing(me, target);
+  // le point du trajet ~40 m devant soi : la direction ne change qu'aux vrais virages
+  let k = 0, best = Infinity;
+  c.forEach((p, i) => { const d = distM(me, p); if (d < best){ best = d; k = i; } });
+  let acc = 0, ahead = c[c.length - 1];
+  for (let i = k; i < c.length - 1; i++){ acc += distM(c[i], c[i + 1]); if (acc >= 40){ ahead = c[i + 1]; break; } }
+  return distM(me, ahead) < 5 ? bearing(me, target) : bearing(me, ahead);
+}
+function setBear(b){
+  bearNow = (b + 360) % 360; map.setBearing(bearNow);
+  $("#north").hidden = !orientOn && bearNow === 0;
+  $("#north svg").style.transform = `rotate(${bearNow}deg)`;
   rotateMe();
 }
-const queueBearing = () => { if (orientOn && !bearRaf) bearRaf = requestAnimationFrame(applyBearing); };
-async function toggleOrient(){
+// rotation douce (0,8 s), seulement si la direction change vraiment (plus de 12°)
+function applyBearing(){
+  if (!map || !map.setBearing) return;
+  const g = orientOn ? goDir() : null;
+  const want = orientOn ? (g == null ? bearNow : (360 - g) % 360) : 0;
+  const diff = ((want - bearNow + 540) % 360) - 180;
+  if (orientOn && Math.abs(diff) < 12) return;
+  cancelAnimationFrame(bearAnim);
+  const from = bearNow, t0 = performance.now(), dur = 800;
+  const step = t => { const k = Math.min(1, (t - t0) / dur), e = k < .5 ? 2*k*k : 1 - (-2*k + 2)**2 / 2;
+    setBear(from + diff * e); if (k < 1) bearAnim = requestAnimationFrame(step); };
+  bearAnim = requestAnimationFrame(step);
+}
+const queueBearing = () => { if (orientOn) applyBearing(); };
+function toggleOrient(){
   orientOn = !orientOn;
   $("#fOrient").classList.toggle("on", orientOn); $("#fOrient").setAttribute("aria-pressed", orientOn);
   if (!orientOn){ applyBearing(); toast("Nord en haut."); return; }
-  if (!compassOn) await enableCompass(true);
   if (me) setFollow(true);
   applyBearing();
-  toast(heading() == null ? "Marchez quelques pas : la carte s'orientera dès que votre direction sera connue." : "La carte suit votre direction.");
+  toast(!me || !target ? "La carte s'orientera dès que votre position sera connue." : "La carte est tournée vers la direction à prendre.");
 }
 const CARD = ["le nord","le nord-est","l'est","le sud-est","le sud","le sud-ouest","l'ouest","le nord-ouest"];
 function side(p){
@@ -985,7 +1007,7 @@ function onOri(e){
   else if (e.absolute && e.alpha != null) h = 360 - e.alpha;
   if (h == null) return;
   const ang = (screen.orientation && screen.orientation.angle) || 0;
-  compassH = (h + ang) % 360; compassAt = Date.now(); rotateMe(); queueBearing();
+  compassH = (h + ang) % 360; compassAt = Date.now(); rotateMe();
 }
 async function toggleCompass(){
   if (compassOn){ compassOn = false; $("#fCompass").classList.remove("on"); rotateMe(); return; }

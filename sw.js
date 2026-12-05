@@ -1,6 +1,6 @@
 // Garde une copie du site pour l'ouvrir même sans réseau.
 // Réseau d'abord (toujours la dernière version), copie en secours.
-const CACHE = "sx-v8";
+const CACHE = "sx-v9";
 const SHELL = ["./", "index.html", "famille.js", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png", "souvenirs.js", "album-ui.js", "album.css", "album.html"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(f => new Request(f, { cache: "reload" }))))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });

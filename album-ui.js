@@ -89,14 +89,20 @@ export function wireGrid(el, getList, lb){
   el.addEventListener("click", e => { const b = e.target.closest("[data-ph]"); if (b) lb.open(getList(), b.dataset.ph); });
 }
 
-// Photo en grand : une seule pièce (anciennes photos), ou découpée en morceaux de moins
-// de 1 Mo (limite d'un document Firestore) : full/{id} commence alors par « #n# ».
+// Photo en grand. Nouveau format : octets bruts (un tiers plus léger que du texte),
+// { data: Bytes, type, n } avec n morceaux de moins de 1 Mo dans full/{id}, full/{id}~1…
+// Ancien format : texte « data:image/… », éventuellement découpé (préfixe « #n# »).
+// get(docId) renvoie les données du document, ou null.
 export const FULL_PARTS = 5;
 export async function readFull(get, id){
-  const first = await get(id); if (!first) return "";
-  const m = first.match(/^#(\d)#/); if (!m) return first;
-  const rest = await Promise.all(Array.from({ length: +m[1] - 1 }, (_, i) => get(`${id}~${i + 1}`)));
-  if (rest.some(x => !x)) return "";
-  return first.slice(m[0].length) + rest.join("");
+  const first = await get(id); if (!first || !first.data) return "";
+  const more = n => Promise.all(Array.from({ length: n - 1 }, (_, i) => get(`${id}~${i + 1}`)));
+  if (typeof first.data === "string") {
+    const m = first.data.match(/^#(\d)#/); if (!m) return first.data;
+    const rest = await more(+m[1]); if (rest.some(x => !x)) return "";
+    return first.data.slice(m[0].length) + rest.map(x => x.data).join("");
+  }
+  const rest = await more(first.n || 1); if (rest.some(x => !x)) return "";
+  const blob = new Blob([first, ...rest].map(x => x.data.toUint8Array()), { type: first.type || "image/jpeg" });
+  return new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => ok(""); r.readAsDataURL(blob); });
 }
-

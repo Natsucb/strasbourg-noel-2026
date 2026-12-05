@@ -91,7 +91,7 @@ if (!key) {
     storageBucket: "strasbourg-noel.firebasestorage.app", messagingSenderId: "681709823564", appId: "1:681709823564:web:4956b5dab5fa50029fb6e9",
   }));
   let photos = [];
-  const lb = lightbox({ getFull: id => readFull(async d => { const s = await getDoc(doc(db, "albums", key, "full", d)); return s.exists() ? s.data().data : ""; }, id) });
+  const lb = lightbox({ getFull: id => readFull(async d => { const s = await getDoc(doc(db, "albums", key, "full", d)); return s.exists() ? s.data() : null; }, id) });
   wireGrid($("#grid"), () => photos, lb);
   onSnapshot(collection(db, "albums", key, "photos"), { includeMetadataChanges: true }, snap => {
     photos = sortPhotos(snap.docs.map(d => ({ id: d.id, ...d.data() })));

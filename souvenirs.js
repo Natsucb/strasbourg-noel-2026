@@ -2,13 +2,13 @@
 // Firestore : config/album garde la clé secrète de l'album (lisible seulement par
 // le compte famille) ; albums/{clé}/photos (miniature + légende) et
 // albums/{clé}/full (photo en grand) sont lisibles par ceux qui ont le lien de partage.
-import { doc, getDoc, getDocFromServer, setDoc, updateDoc, collection, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { doc, getDoc, getDocFromServer, setDoc, updateDoc, collection, onSnapshot, writeBatch, Bytes } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 import { renderGrid, lightbox, wireGrid, sortPhotos, readFull, FULL_PARTS } from "./album-ui.js";
 
 const $ = s => document.querySelector(s);
 const EMPTY = `<div class="al-empty"><b>L'album est encore vide</b>Ajoutez la première photo du séjour : tout le monde la verra aussitôt.</div>`;
 
-const CHUNK = 900000; // morceaux de la photo en grand : un document Firestore ne dépasse pas 1 Mo
+const CHUNK = 900000, CHUNK_B = 990000; // morceaux de la photo en grand (texte / octets) : un document Firestore ne dépasse pas 1 Mo
 let ctx = null, wired = false, unsub = null, key = null, photos = [], lb = null, pendingFiles = [], retry = null;
 
 export function startAlbum(db, { myName, toast, ls }){
@@ -86,7 +86,18 @@ function scaled(img, w, h){
   const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, w, h);
   return c;
 }
-// JPEG sous une taille limite : on baisse d'abord un peu la qualité, la taille de l'image en dernier
+// WebP quand le navigateur sait l'écrire (Android, Chrome, Firefox) : ~30 % plus léger
+// que le JPEG à qualité égale ; sinon (iPhone) JPEG. Tous les navigateurs savent l'afficher.
+let webpOk = null;
+function encode(c, q){
+  if (webpOk !== false) {
+    const w = c.toDataURL("image/webp", q);
+    webpOk = w.startsWith("data:image/webp");
+    if (webpOk) return w;
+  }
+  return c.toDataURL("image/jpeg", q);
+}
+// Image sous une taille limite : on baisse d'abord un peu la qualité, la taille de l'image en dernier
 function jpeg(img, max, q, limit, qMin = 0.72){
   const w0 = img.naturalWidth, h0 = img.naturalHeight;
   let s = Math.min(1, max / Math.max(w0, h0)), out = "", w = 0, h = 0;
@@ -94,13 +105,29 @@ function jpeg(img, max, q, limit, qMin = 0.72){
     w = Math.max(1, Math.round(w0 * s)); h = Math.max(1, Math.round(h0 * s));
     const c = scaled(img, w, h);
     for (let qq = q; ; qq = Math.round((qq - 0.05) * 100) / 100) {
-      out = c.toDataURL("image/jpeg", qq);
+      out = encode(c, qq);
       if (out.length <= limit || qq <= qMin) break;
     }
     if (out.length <= limit) break;
     s *= 0.88;
   }
   return { data: out, w, h };
+}
+const toBytes = dataUrl => { const bin = atob(dataUrl.slice(dataUrl.indexOf(",") + 1)), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return a; };
+// Documents de la photo en grand : octets bruts (nouveau), ou texte si les règles Firebase n'ont pas encore été mises à jour
+function fullDocs(id, dataUrl, asText){
+  const out = [];
+  if (asText) {
+    const parts = []; for (let o = 0; o < dataUrl.length; o += CHUNK) parts.push(dataUrl.slice(o, o + CHUNK));
+    parts.forEach((d, j) => out.push([j ? `${id}~${j}` : id, { data: j ? d : (parts.length > 1 ? `#${parts.length}#` : "") + d }]));
+  } else {
+    const bytes = toBytes(dataUrl), type = dataUrl.slice(5, dataUrl.indexOf(";")), n = Math.ceil(bytes.length / CHUNK_B);
+    for (let j = 0; j < n; j++) {
+      const data = Bytes.fromUint8Array(bytes.subarray(j * CHUNK_B, (j + 1) * CHUNK_B));
+      out.push([j ? `${id}~${j}` : id, j ? { data } : { data, type, n }]);
+    }
+  }
+  return out;
 }
 // Date de prise de vue lue dans la photo (EXIF), sinon la date du fichier
 async function takenAt(file){
@@ -151,14 +178,18 @@ async function upload(){
     $("#mPhS").textContent = `Préparation de la photo ${i + 1} sur ${items.length}…`;
     try {
       const it = items[i], img = await loadImage(it.file);
-      const thumb = jpeg(img, 900, 0.86, 148000, 0.66), full = jpeg(img, 2560, 0.9, 4 * CHUNK, 0.8);
-      const id = Date.now().toString(36) + rid(6), b = writeBatch(ctx.db);
-      const parts = []; for (let o = 0; o < full.data.length; o += CHUNK) parts.push(full.data.slice(o, o + CHUNK));
-      parts.forEach((d, j) => b.set(doc(ctx.db, "albums", key, "full", j ? `${id}~${j}` : id), { data: j ? d : (parts.length > 1 ? `#${parts.length}#` : "") + d }));
-      b.set(doc(ctx.db, "albums", key, "photos", id), {
-        thumb: thumb.data, cap: it.cap, by: ctx.myName().slice(0, 20), taken: await takenAt(it.file), t: Date.now(), w: thumb.w, h: thumb.h,
-      });
-      b.commit().catch(() => ctx.toast("Une photo n'a pas pu être envoyée."));
+      // grand : 2048 px, bien plus que l'écran d'un téléphone ; petite : 800 px pour la grille
+      const thumb = jpeg(img, 800, 0.82, 148000, 0.62), full = jpeg(img, 2048, 0.86, 5000000, 0.78);
+      const id = Date.now().toString(36) + rid(6);
+      const meta = { thumb: thumb.data, cap: it.cap, by: ctx.myName().slice(0, 20), taken: await takenAt(it.file), t: Date.now(), w: thumb.w, h: thumb.h };
+      const send = asText => {
+        const b = writeBatch(ctx.db);
+        fullDocs(id, full.data, asText).forEach(([d, v]) => b.set(doc(ctx.db, "albums", key, "full", d), v));
+        b.set(doc(ctx.db, "albums", key, "photos", id), meta);
+        return b.commit();
+      };
+      send(false).catch(e => (e && e.code === "permission-denied" ? send(true) : Promise.reject(e)))
+        .catch(() => ctx.toast("Une photo n'a pas pu être envoyée."));
       ok++;
     } catch (e) { bad++; }
   }
@@ -180,7 +211,7 @@ async function share(){
 function wire(){
   wired = true;
   lb = lightbox({
-    getFull: id => readFull(async d => { const s = await getDoc(doc(ctx.db, "albums", key, "full", d)); return s.exists() ? s.data().data : ""; }, id),
+    getFull: id => readFull(async d => { const s = await getDoc(doc(ctx.db, "albums", key, "full", d)); return s.exists() ? s.data() : null; }, id),
     actions: () => `<button data-act="cap">Modifier la légende</button><button data-act="del">Supprimer</button>`,
     onAction: async (act, p) => {
       if (act === "cap") {

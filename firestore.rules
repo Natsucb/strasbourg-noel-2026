@@ -39,7 +39,9 @@ service cloud.firestore {
     match /albums/{album}/full/{id} {
       allow get: if true;
       allow delete: if famille();
-      allow create: if famille() && request.resource.data.keys().hasOnly(['data']) && request.resource.data.data is string && request.resource.data.data.size() < 1000000;
+      // photo en grand : octets bruts (ou texte pour les anciennes), moins de 1 Mo par morceau
+      allow create: if famille() && request.resource.data.keys().hasOnly(['data', 'type', 'n'])
+        && (request.resource.data.data is bytes || request.resource.data.data is string) && request.resource.data.data.size() < 1000000;
     }
     match /{document=**} { allow read, write: if false; }
   }

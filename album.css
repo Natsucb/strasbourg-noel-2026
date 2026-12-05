@@ -15,7 +15,7 @@
 .al-empty b{display:block;font:800 24px "Grenze Gotisch",Georgia,serif;color:var(--al-title,#7e0d23);margin-bottom:4px}
 
 html.al-open{overflow:hidden}
-.al-lb{position:fixed;inset:0;z-index:6000;display:grid;grid-template-rows:auto 1fr auto;background:rgba(14,7,7,.96);color:#fff;
+.al-lb{position:fixed;inset:0;z-index:6000;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;background:rgba(14,7,7,.96);color:#fff;
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:al-fade .2s ease}
 .al-lb[hidden]{display:none}
 .al-lbt{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font:600 14px Figtree,system-ui,sans-serif;opacity:.85}

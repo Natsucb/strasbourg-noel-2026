@@ -1,0 +1,37 @@
+/* Album souvenir : photos façon polaroïd, titres gothiques, visionneuse plein écran.
+   Utilisé par l'onglet Souvenirs de l'appli et par la page publique album.html. */
+.al-day{display:flex;align-items:center;gap:12px;margin:26px 0 14px;font:800 26px/1.1 "Grenze Gotisch",Georgia,serif;color:var(--al-title,#7e0d23)}
+.al-day:before,.al-day:after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,var(--al-line,#eaa938),transparent)}
+.al-day span:before,.al-day span:after{content:"✦";font-size:13px;color:var(--al-line,#eaa938);margin:0 8px;vertical-align:middle}
+.al-grid{columns:2 150px;column-gap:14px}
+.al-ph{display:block;width:100%;break-inside:avoid;margin:0 0 18px;padding:8px 8px 6px;border:0;border-radius:3px;background:#fffdf8;color:#3b2a20;text-align:center;
+  box-shadow:0 1px 2px rgba(60,20,20,.12),0 8px 18px rgba(60,20,20,.14);transform:rotate(var(--r,0deg));transition:transform .2s ease;cursor:zoom-in;font:inherit}
+.al-ph:active{transform:rotate(0) scale(.97)}
+.al-ph img{display:block;width:100%;height:auto;border-radius:1px;background:#e9e1d6}
+.al-ph .cap{display:block;margin:7px 2px 0;font:600 21px/1.05 Caveat,"Bradley Hand","Segoe Print",cursive;overflow-wrap:anywhere}
+.al-ph .cap.none{margin:0;height:12px}
+.al-ph small{display:block;margin-top:3px;font:600 11px Figtree,system-ui,sans-serif;color:#a08d7e;letter-spacing:.04em;text-transform:uppercase}
+.al-empty{text-align:center;padding:30px 14px;color:var(--al-muted,#8a7a6e);font-size:15px}
+.al-empty b{display:block;font:800 24px "Grenze Gotisch",Georgia,serif;color:var(--al-title,#7e0d23);margin-bottom:4px}
+
+html.al-open{overflow:hidden}
+.al-lb{position:fixed;inset:0;z-index:6000;display:grid;grid-template-rows:auto 1fr auto;background:rgba(14,7,7,.96);color:#fff;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:al-fade .2s ease}
+.al-lb[hidden]{display:none}
+.al-lbt{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font:600 14px Figtree,system-ui,sans-serif;opacity:.85}
+.al-x{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+.al-lbm{position:relative;display:grid;place-items:center;min-height:0;padding:0 8px;touch-action:pan-y}
+.al-lbm img{max-width:100%;max-height:100%;object-fit:contain;border:6px solid #fffdf8;border-radius:3px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+.al-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:34px;line-height:1;cursor:pointer}
+.al-nav.prev{left:8px}.al-nav.next{right:8px}
+.al-nav[hidden]{display:none}
+@media (hover:none){.al-nav{display:none}}
+.al-lbb{padding:12px 18px 16px;text-align:center}
+.al-lbb .cap{margin:0 0 4px;font:600 28px/1.1 Caveat,"Bradley Hand",cursive;overflow-wrap:anywhere}
+.al-lbb .meta{margin:0;font:14px Figtree,system-ui,sans-serif;opacity:.7}
+.al-lbb .meta:first-letter{text-transform:uppercase}
+.al-lbb .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.al-lbb .acts:empty{display:none}
+.al-lbb .acts button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:none;color:#fff;font:700 14px Figtree,system-ui,sans-serif;cursor:pointer}
+@keyframes al-fade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.al-lb{animation:none}.al-ph{transition:none}}

@@ -1,6 +1,6 @@
 rules_version = '2';
 // Collé dans Firebase › Firestore › Règles (projet strasbourg-noel).
-// Seul le compte « famille » (connecté avec le mot de passe) peut lire ou écrire les positions et le planning.
+// Seul le compte « famille » (connecté avec le mot de passe) peut lire ou écrire les positions, le planning et l'album.
 service cloud.firestore {
   match /databases/{database}/documents {
     function famille() { return request.auth != null && request.auth.token.email == 'famille@strasbourg-noel.local'; }
@@ -17,6 +17,29 @@ service cloud.firestore {
         && request.resource.data.place is string && request.resource.data.place.size() <= 40
         && request.resource.data.ok is bool && request.resource.data.o is number
         && request.resource.data.by is string && request.resource.data.by.size() <= 20;
+    }
+    // Album souvenir : la clé secrète n'est lisible que par la famille ; ceux qui ont
+    // le lien de partage (qui contient la clé) peuvent voir les photos, sans se connecter.
+    match /config/album {
+      allow read: if famille();
+      allow create: if famille() && request.resource.data.keys().hasOnly(['key']) && request.resource.data.key is string && request.resource.data.key.size() >= 20;
+    }
+    match /albums/{album}/photos/{id} {
+      allow read: if true;
+      allow delete: if famille();
+      allow create: if famille() && request.resource.data.keys().hasOnly(['thumb', 'cap', 'by', 'taken', 't', 'w', 'h'])
+        && request.resource.data.thumb is string && request.resource.data.thumb.size() < 150000
+        && request.resource.data.cap is string && request.resource.data.cap.size() <= 300
+        && request.resource.data.by is string && request.resource.data.by.size() <= 20
+        && request.resource.data.taken is number && request.resource.data.t is number
+        && request.resource.data.w is number && request.resource.data.h is number;
+      allow update: if famille() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cap'])
+        && request.resource.data.cap is string && request.resource.data.cap.size() <= 300;
+    }
+    match /albums/{album}/full/{id} {
+      allow get: if true;
+      allow delete: if famille();
+      allow create: if famille() && request.resource.data.keys().hasOnly(['data']) && request.resource.data.data is string && request.resource.data.data.size() < 1000000;
     }
     match /{document=**} { allow read, write: if false; }
   }

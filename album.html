@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a3122f">
+<meta name="robots" content="noindex">
+<title>Nos souvenirs de Strasbourg · Noël 2026</title>
+<meta name="description" content="L'album photo de notre Noël à Strasbourg, en direct.">
+<meta property="og:title" content="Nos souvenirs de Strasbourg · Noël 2026">
+<meta property="og:description" content="L'album photo de notre week-end aux marchés de Noël, en direct.">
+<meta property="og:image" content="https://natsucb.github.io/strasbourg-noel-2026/icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Figtree:wght@400;600;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="album.css">
+<style>
+/* Page à partager : seulement l'album, comme un carnet de souvenirs de Noël. */
+:root{--bg:#fbf6ee;--ink:#2b1f19;--muted:#8a7a6e;--red:#a3122f;--red2:#7e0d23;--gold:#eaa938;--fir:#14503a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+body{background-image:radial-gradient(circle at 20% 10%,rgba(234,169,56,.10),transparent 40%),radial-gradient(circle at 80% 60%,rgba(163,18,47,.06),transparent 45%);background-attachment:fixed}
+.hero{position:relative;overflow:hidden;color:#fff;text-align:center;padding:calc(env(safe-area-inset-top) + 30px) 18px 0;
+  background:radial-gradient(circle at 50% -20%,#c41e3e,#a3122f 45%,#7a0a22)}
+.hero .k{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.hero h1{margin:6px 0 0;font:800 clamp(40px,11vw,68px)/1 "Grenze Gotisch",Georgia,serif;text-shadow:0 3px 18px rgba(0,0,0,.25)}
+.hero p{margin:8px auto 0;max-width:30ch;font:600 clamp(22px,6vw,28px)/1.1 Caveat,cursive;opacity:.95}
+.live{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.16);font-size:14px;font-weight:700;backdrop-filter:blur(4px)}
+.live:before{content:"";width:8px;height:8px;border-radius:50%;background:#7fd1a6;box-shadow:0 0 8px #7fd1a6;animation:pulse 2s infinite}
+.live.off:before{background:var(--gold);box-shadow:0 0 8px var(--gold);animation:none}
+.hero svg{display:block;width:calc(100% + 36px);margin:16px -18px 0;height:120px}
+.snow{position:absolute;inset:0;pointer-events:none}
+.snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+main{max-width:920px;margin:auto;padding:4px 16px calc(env(safe-area-inset-bottom) + 30px)}
+.al-grid{columns:2 160px}
+@media (min-width:700px){.al-grid{columns:3 200px}}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:20px 16px calc(env(safe-area-inset-bottom) + 30px)}
+footer b{display:block;font:800 22px "Grenze Gotisch",Georgia,serif;color:var(--red2)}
+@keyframes fall{to{transform:translate(var(--dx),330px)}}
+@keyframes pulse{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}.live:before{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="house" viewBox="0 0 40 70"><path fill="currentColor" d="M0 30 20 0 40 30V70H0z"/><path fill="none" stroke="#3b1a10" stroke-width="2.2" d="M0 30H40M0 48H40M8 30V70M32 30V70M8 30 32 48M32 30 8 48M20 8V30"/><rect x="14" y="54" width="12" height="9" fill="#f9d77e"/><rect x="15" y="16" width="10" height="8" fill="#f9d77e"/><path fill="#fff" d="M20 0 0 30h5L20 7l15 23h5z"/></symbol>
+</svg>
+<header class="hero">
+  <div class="snow" id="snow" aria-hidden="true"></div>
+  <span class="k">Décembre 2026</span>
+  <h1>Strasbourg, Noël</h1>
+  <p>Nos souvenirs du week-end aux marchés de Noël</p>
+  <span class="live off" id="live">Chargement de l'album…</span>
+  <svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 26 Q50 38 100 26 T200 26 T300 26 T400 26" fill="none" stroke="#5a0a1a" stroke-width="1.5"/>
+    <g fill="#eaa938"><circle cx="25" cy="31" r="3"/><circle cx="75" cy="31" r="3" fill="#fff"/><circle cx="125" cy="31" r="3"/><circle cx="175" cy="31" r="3" fill="#7fd1a6"/><circle cx="225" cy="31" r="3"/><circle cx="275" cy="31" r="3" fill="#fff"/><circle cx="325" cy="31" r="3"/><circle cx="375" cy="31" r="3" fill="#7fd1a6"/></g>
+    <g transform="translate(176 0)"><path fill="#6e0c20" d="M24 4 30 46H18zM12 46h24v74H12z"/><path fill="#5e0a1c" d="M20 58h8v16h-8z"/></g>
+    <use href="#house" x="4" y="50" width="40" height="70" style="color:#f6e6cc"/>
+    <use href="#house" x="42" y="38" width="46" height="82" style="color:#eab7a0"/>
+    <use href="#house" x="86" y="56" width="36" height="64" style="color:#f3d27a"/>
+    <use href="#house" x="120" y="44" width="44" height="76" style="color:#b9d6c4"/>
+    <use href="#house" x="216" y="46" width="44" height="74" style="color:#f6e6cc"/>
+    <use href="#house" x="258" y="56" width="36" height="64" style="color:#eab7a0"/>
+    <use href="#house" x="292" y="40" width="46" height="80" style="color:#f3d27a"/>
+    <use href="#house" x="336" y="52" width="40" height="68" style="color:#b9d6c4"/>
+    <use href="#house" x="374" y="44" width="40" height="76" style="color:#eab7a0"/>
+    <rect x="0" y="114" width="400" height="6" fill="#fbf6ee"/>
+  </svg>
+</header>
+<main><div id="grid"></div></main>
+<footer><b>Joyeux Noël !</b>Les photos apparaissent ici dès que la famille les ajoute.</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getFirestore, collection, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { renderGrid, lightbox, wireGrid, sortPhotos } from "./album-ui.js";
+
+const $ = s => document.querySelector(s);
+$("#snow").innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 3.9 + 2) % 100}%;width:${3 + i % 4}px;height:${3 + i % 4}px;animation-duration:${6 + i % 5 * 1.7}s;animation-delay:-${(i * 0.9) % 8}s;--dx:${(i % 2 ? 1 : -1) * (10 + i % 3 * 12)}px"></i>`).join("");
+
+const key = (location.hash.match(/k=([a-z0-9]{20,})/) || [])[1];
+const live = (txt, on) => { $("#live").textContent = txt; $("#live").classList.toggle("off", !on); };
+if (!key) {
+  live("Lien incomplet", false);
+  $("#grid").innerHTML = `<div class="al-empty"><b>Ce lien d'album est incomplet</b>Demandez à la famille de vous le renvoyer.</div>`;
+} else {
+  const db = getFirestore(initializeApp({
+    apiKey: "AIzaSyDiMIH5FAKtwVkaX2zAxH0u2bMWFWiV3-Q", authDomain: "strasbourg-noel.firebaseapp.com", projectId: "strasbourg-noel",
+    storageBucket: "strasbourg-noel.firebasestorage.app", messagingSenderId: "681709823564", appId: "1:681709823564:web:4956b5dab5fa50029fb6e9",
+  }));
+  let photos = [];
+  const lb = lightbox({ getFull: async id => { const s = await getDoc(doc(db, "albums", key, "full", id)); return s.exists() ? s.data().data : ""; } });
+  wireGrid($("#grid"), () => photos, lb);
+  onSnapshot(collection(db, "albums", key, "photos"), { includeMetadataChanges: true }, snap => {
+    photos = sortPhotos(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    renderGrid($("#grid"), photos, `<div class="al-empty"><b>Bientôt nos premières photos</b>Revenez un peu plus tard : elles s'afficheront ici toutes seules.</div>`);
+    lb.update(photos);
+    const n = photos.length;
+    live(snap.metadata.fromCache ? "Hors ligne" : `En direct · ${n} photo${n > 1 ? "s" : ""}`, !snap.metadata.fromCache);
+  }, () => { live("Album indisponible", false); $("#grid").innerHTML = `<div class="al-empty"><b>L'album n'a pas pu s'ouvrir</b>Vérifiez la connexion, ou demandez un nouveau lien à la famille.</div>`; });
+}
+</script>
+</body>
+</html>

@@ -14,8 +14,9 @@
 <title>Strasbourg Noël 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Figtree:wght@400;600;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="album.css">
 <style>
 /*
 VOICE  : chaleureux, festif, pratique ; une appli de poche pour une famille en balade.
@@ -86,6 +87,18 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .hscroll::-webkit-scrollbar{display:none}
 .hscroll .chip{flex:none}
 .chip.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* Souvenirs */
+.albbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 6px}
+.albbar .btn{min-height:48px;font-size:14px;justify-content:center;padding:0 10px;position:relative}
+.albbar input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.albbar .addph:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+#v-souvenirs{--al-title:var(--red2);--al-muted:var(--muted)}
+.phl{display:grid;gap:10px;max-height:52vh;overflow:auto;margin:10px 0 4px}
+.phup{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center}
+.phup img{width:72px;height:72px;object-fit:cover;border-radius:10px;background:var(--line)}
+.phup input{height:46px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:16px Figtree,sans-serif;width:100%}
+.infomore{margin-top:30px;border-top:1px solid var(--line);padding-top:8px}
+.infomore summary{cursor:pointer;font-weight:700;color:var(--muted);padding:10px 0;font-size:15px}
 /* Planning */
 .sync{font-size:13px;color:#2e6b4f;margin:-4px 0 10px;min-height:1em}
 .sync.off{color:#9a5b00}
@@ -258,6 +271,7 @@ html.lock #gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:cen
   <symbol id="i-route" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a3 3 0 0 1 3-3h4M18 9v6a3 3 0 0 1-3 3h-4"/></symbol>
   <symbol id="i-map" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 11v6M12 7.5v.1"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" d="M8 5l1.6-2h4.8L16 5"/><circle cx="12" cy="12.5" r="3.6" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path stroke="currentColor" stroke-width="2.2" d="M12 1v4M12 19v4M1 12h4M19 12h4"/></symbol>
   <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M12 5l3 7h-6z"/><path fill="currentColor" opacity=".35" d="M12 19l-3-7h6z"/></symbol>
   <symbol id="i-ext" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
@@ -367,24 +381,32 @@ html.lock #gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:cen
     </div>
   </section>
 
-  <section id="v-infos" class="wrap info" hidden>
-    <h2>Infos pratiques</h2>
-    <p><b>En application sur iPhone :</b> ouvrez le site dans Safari, touchez Partager (le carré avec une flèche), puis « Sur l'écran d'accueil » et « Ajouter ». L'icône du sapin apparaît sur l'écran d'accueil : le site s'ouvre alors en plein écran, sans barre d'adresse. Sur Android (Chrome) : menu ⋮ puis « Ajouter à l'écran d'accueil ». Le planning est le même dans l'application et dans Safari : il suffit d'entrer le mot de passe.</p>
-    <p><b>Marchés de Noël :</b> du vendredi 27 novembre au jeudi 24 décembre 2026, 11 h 30-21 h. Nocturnes jusqu'à 22 h les 11, 12, 18 et 19 décembre ; fermeture à 18 h le 24. Entrée gratuite.</p>
-    <p><b>Budget sur les marchés</b> (prix relevés par un guide, à titre indicatif) : vin chaud ou jus chaud 4-5 € le petit verre, 5-6 € le grand, plus 1 € de gobelet consigné (rendu si vous le rapportez, ou souvenir si vous le gardez) ; bretzel nature environ 4 € ; tarte flambée 7-10 € ; bredele 6-10 € les 100 g.</p>
-    <p><b>Où manger sur les marchés :</b> le plus gourmand est le Quai des saveurs (terrasse du Palais Rohan et place du Marché-aux-Poissons). Broglie, la Cathédrale et la Petite France ont les classiques. Le Carré d'Or et le Marché OFF n'ont presque rien. Place Kléber, la restauration est retirée le week-end.</p>
-    <p><b>Nouveautés 2026 :</b> patinoire dans la cour du Palais Rohan (8 €, 7 € moins de 12 ans, gants obligatoires 5 €), nouvelle arche du Christkindelsmärik, façade de l'Hôtel de Ville par Victor Weinsanto, installations de feu de la Compagnie Carabosse en Petite France.</p>
-    <p><b>Tram :</b> pendant le marché, les arrêts Broglie, Langstross-Grand'Rue et Alt Winmärik ne sont pas desservis. L'hôtel est à côté de l'arrêt Ancienne Synagogue-Les Halles.</p>
-    <p><b>La carte en direct :</b> ouvrez l'onglet Carte, acceptez la localisation. Le trajet à pied vers la prochaine étape se dessine, et les lieux sympas sur le chemin s'affichent en bas avec leur côté (à gauche, à droite…). Le téléphone vibre quand vous passez à moins de 60 m d'un lieu. Le bouton boussole oriente la flèche dans le sens où vous regardez.</p>
-    <p><b>Le planning :</b> dans l'onglet Planning, ajoutez vos activités du samedi, du dimanche et du lundi, ou partez de nos idées. Le planning est partagé entre tous les téléphones connectés avec le mot de passe, et se met à jour en direct. Sans réseau, vos changements sont gardés et envoyés dès que la connexion revient.</p>
-    <p><b>Marchés de quartier pendant votre séjour :</b> Hautepierre (du 6 au 9 décembre, tram A ou D) et les créateurs de la Semencerie au Port du Rhin (après-midi des 6 et 7 décembre, à confirmer). Ils sont dans les Adresses, marqués « hors centre ».</p>
-    <ul>
-      <li>Places Cathédrale et Broglie bondées l'après-midi et le samedi : y aller dès 11 h 30.</li>
-      <li>Horloge astronomique : défilé à 12 h 30, billets à acheter le matin.</li>
-      <li>Plateforme de la cathédrale : environ 330 marches, vue sur la ville et les Vosges.</li>
-      <li>Prévoir une batterie externe : GPS et World City Trail consomment beaucoup.</li>
-    </ul>
-    <p class="small">Positions sur la carte à quelques dizaines de mètres près. Horaires des restaurants à vérifier. Itinéraires à pied calculés par le service OpenStreetMap (routing.openstreetmap.de), qui reçoit votre position pour cela. Sources : <a href="https://www.strasbourg.eu/web/noel" target="_blank" rel="noopener">Strasbourg Capitale de Noël</a>, <a href="https://newsofstrasbourg.fr/tourisme/marche-de-noel-strasbourg/" target="_blank" rel="noopener">News of Strasbourg</a>, <a href="https://je-visite-alsace.fr/marches-de-noel/strasbourg/" target="_blank" rel="noopener">Je visite l'Alsace</a> (lus le 2 décembre 2026).</p>
+  <section id="v-souvenirs" class="wrap" hidden>
+    <h2>Nos souvenirs</h2>
+    <p class="small">L'album photo de la famille : chacun peut y ajouter ses photos du séjour, avec une légende s'il le veut. Tout le monde les voit aussitôt. « Partager l'album » envoie un lien vers une jolie page avec juste les photos, qui se met à jour en direct, sans mot de passe.</p>
+    <div class="albbar">
+      <label class="btn go addph"><svg><use href="#i-photo"/></svg>Ajouter des photos<input type="file" id="albFile" accept="image/*" multiple></label>
+      <button class="btn" id="albShare"><svg><use href="#i-ext"/></svg>Partager l'album</button>
+    </div>
+    <p class="sync" id="albSync"></p>
+    <div id="albGrid"></div>
+    <details class="infomore info">
+      <summary>Infos pratiques (marchés, budget, tram)</summary>
+      <p><b>Marchés de Noël :</b> du vendredi 27 novembre au jeudi 24 décembre 2026, 11 h 30-21 h. Nocturnes jusqu'à 22 h les 11, 12, 18 et 19 décembre ; fermeture à 18 h le 24. Entrée gratuite.</p>
+      <p><b>Budget sur les marchés</b> (prix relevés par un guide, à titre indicatif) : vin chaud ou jus chaud 4-5 € le petit verre, 5-6 € le grand, plus 1 € de gobelet consigné (rendu si vous le rapportez, ou souvenir si vous le gardez) ; bretzel nature environ 4 € ; tarte flambée 7-10 € ; bredele 6-10 € les 100 g.</p>
+      <p><b>Où manger sur les marchés :</b> le plus gourmand est le Quai des saveurs (terrasse du Palais Rohan et place du Marché-aux-Poissons). Broglie, la Cathédrale et la Petite France ont les classiques. Le Carré d'Or et le Marché OFF n'ont presque rien. Place Kléber, la restauration est retirée le week-end.</p>
+      <p><b>Nouveautés 2026 :</b> patinoire dans la cour du Palais Rohan (8 €, 7 € moins de 12 ans, gants obligatoires 5 €), nouvelle arche du Christkindelsmärik, façade de l'Hôtel de Ville par Victor Weinsanto, installations de feu de la Compagnie Carabosse en Petite France.</p>
+      <p><b>Tram :</b> pendant le marché, les arrêts Broglie, Langstross-Grand'Rue et Alt Winmärik ne sont pas desservis. L'hôtel est à côté de l'arrêt Ancienne Synagogue-Les Halles.</p>
+      <p><b>La carte en direct :</b> ouvrez l'onglet Carte, acceptez la localisation. Le trajet à pied vers la prochaine étape se dessine, et les lieux sympas sur le chemin s'affichent en bas avec leur côté (à gauche, à droite…). Le téléphone vibre quand vous passez à moins de 60 m d'un lieu. Le bouton boussole oriente la flèche dans le sens où vous regardez.</p>
+      <p><b>Marchés de quartier pendant votre séjour :</b> Hautepierre (du 6 au 9 décembre, tram A ou D) et les créateurs de la Semencerie au Port du Rhin (après-midi des 6 et 7 décembre, à confirmer). Ils sont dans les Adresses, marqués « hors centre ».</p>
+      <ul>
+        <li>Places Cathédrale et Broglie bondées l'après-midi et le samedi : y aller dès 11 h 30.</li>
+        <li>Horloge astronomique : défilé à 12 h 30, billets à acheter le matin.</li>
+        <li>Plateforme de la cathédrale : environ 330 marches, vue sur la ville et les Vosges.</li>
+        <li>Prévoir une batterie externe : GPS et World City Trail consomment beaucoup.</li>
+      </ul>
+      <p class="small">Positions sur la carte à quelques dizaines de mètres près. Horaires des restaurants à vérifier. Itinéraires à pied calculés par le service OpenStreetMap (routing.openstreetmap.de), qui reçoit votre position pour cela. Sources : <a href="https://www.strasbourg.eu/web/noel" target="_blank" rel="noopener">Strasbourg Capitale de Noël</a>, <a href="https://newsofstrasbourg.fr/tourisme/marche-de-noel-strasbourg/" target="_blank" rel="noopener">News of Strasbourg</a>, <a href="https://je-visite-alsace.fr/marches-de-noel/strasbourg/" target="_blank" rel="noopener">Je visite l'Alsace</a> (lus le 2 décembre 2026).</p>
+    </details>
   </section>
 </main>
 
@@ -393,7 +415,7 @@ html.lock #gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:cen
   <button data-v="adresses"><svg><use href="#i-star"/></svg>Adresses</button>
   <button data-v="carte" class="mapbtn"><span class="b"><svg><use href="#i-map"/></svg></span>Carte</button>
   <button data-v="planning"><svg><use href="#i-cal"/></svg>Planning</button>
-  <button data-v="infos"><svg><use href="#i-info"/></svg>Infos</button>
+  <button data-v="souvenirs"><svg><use href="#i-photo"/></svg>Souvenirs</button>
 </nav>
 <div class="toast" id="toast"></div>
 <div class="modal" id="mAdd" hidden><div class="box">
@@ -401,6 +423,12 @@ html.lock #gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:cen
   <span class="lbl">Quel jour ?</span><div class="days" id="mDays" style="margin:0"></div>
   <span class="lbl">Quel moment ?</span><div class="chips" id="mSlots"></div>
   <div class="row-btns" style="margin-top:14px"><button class="btn go" id="mAddOk">Ajouter</button><button class="btn" id="mAddNo">Annuler</button></div>
+</div></div>
+<div class="modal" id="mPh" hidden><div class="box">
+  <h3 id="mPhT">Ajouter des photos</h3><p class="small">Une légende pour chaque photo, si vous voulez. Les photos sont réduites et leur position GPS est retirée.</p>
+  <div class="phl" id="mPhL"></div>
+  <p class="small" id="mPhS" role="status"></p>
+  <div class="row-btns"><button class="btn go" id="mPhOk">Ajouter à l'album</button><button class="btn" id="mPhNo">Annuler</button></div>
 </div></div>
 <div class="modal" id="mImp" hidden><div class="box">
   <h3>Planning reçu</h3><p class="small" id="mImpTxt"></p>
@@ -886,7 +914,7 @@ async function toggleCompass(){
 // ================= Navigation =================
 function show(v){
   S.view = v;
-  ["parcours","carte","adresses","planning","infos"].forEach(x => $("#v-"+x).hidden = x !== v);
+  ["parcours","carte","adresses","planning","souvenirs"].forEach(x => $("#v-"+x).hidden = x !== v);
   if (v === "adresses") renderAdresses();
   if (v === "planning") renderPlanning();
   $("#hero").hidden = v === "carte";

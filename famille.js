@@ -1,6 +1,7 @@
-// Mot de passe d'accès, partage de position et planning commun entre nous 4.
+// Mot de passe d'accès, partage de position, planning commun et album souvenir entre nous 4.
 // Firebase : un compte « famille » commun (Authentication) et deux collections
 // Firestore, « positions » et « planning », lisibles seulement une fois connecté.
+import { startAlbum, stopAlbum } from "./souvenirs.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
@@ -59,7 +60,7 @@ function start(){
     user = u;
     if (!u) { document.documentElement.classList.add("lock"); ls.set("ok", false); stopAll(); return; }
     unlock(); $("#fFam").hidden = false; $("#famMe").textContent = myName();
-    listen(); listenPlan();
+    listen(); listenPlan(); startAlbum(db, { myName, toast, ls });
     if (ls.get("share", true)) startShare();
     renderSwitch();
   });
@@ -81,6 +82,7 @@ function start(){
     if (watch != null) navigator.geolocation.clearWatch(watch); watch = null;
     if (unsub) unsub(); unsub = null;
     if (unsubPlan) unsubPlan(); unsubPlan = null; window.sxPlanSync = null; planState("");
+    stopAlbum();
     others.forEach(o => o.marker && o.marker.remove()); others.clear();
     $("#fFam").hidden = true;
   }

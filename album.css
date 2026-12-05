@@ -3,11 +3,13 @@
 .al-day{display:flex;align-items:center;gap:12px;margin:26px 0 14px;font:800 26px/1.1 "Grenze Gotisch",Georgia,serif;color:var(--al-title,#7e0d23)}
 .al-day:before,.al-day:after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,var(--al-line,#eaa938),transparent)}
 .al-day span:before,.al-day span:after{content:"✦";font-size:13px;color:var(--al-line,#eaa938);margin:0 8px;vertical-align:middle}
-.al-grid{columns:2 150px;column-gap:14px}
-.al-ph{display:block;width:100%;break-inside:avoid;margin:0 0 18px;padding:8px 8px 6px;border:0;border-radius:3px;background:#fffdf8;color:#3b2a20;text-align:center;
+/* grille dans l'ordre de lecture : de gauche à droite puis ligne suivante, de la plus ancienne à la plus récente */
+.al-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;align-items:start}
+@media (min-width:700px){.al-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.al-ph{display:block;width:100%;margin:0;padding:8px 8px 6px;border:0;border-radius:3px;background:#fffdf8;color:#3b2a20;text-align:center;
   box-shadow:0 1px 2px rgba(60,20,20,.12),0 8px 18px rgba(60,20,20,.14);transform:rotate(var(--r,0deg));transition:transform .2s ease;cursor:zoom-in;font:inherit}
 .al-ph:active{transform:rotate(0) scale(.97)}
-.al-ph img{display:block;width:100%;height:auto;border-radius:1px;background:#e9e1d6}
+.al-ph img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border-radius:1px;background:#e9e1d6}
 .al-ph .cap{display:block;margin:7px 2px 0;font:600 21px/1.05 Caveat,"Bradley Hand","Segoe Print",cursive;overflow-wrap:anywhere}
 .al-ph .cap.none{margin:0;height:12px}
 .al-ph small{display:block;margin-top:3px;font:600 11px Figtree,system-ui,sans-serif;color:#a08d7e;letter-spacing:.04em;text-transform:uppercase}

@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Figtree:wght@400;600;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="album.css?v=11">
+<link rel="stylesheet" href="album.css?v=12">
 <style>
 /* Page à partager : seulement l'album, comme un carnet de souvenirs de Noël. */
 :root{--bg:#fbf6ee;--ink:#2b1f19;--muted:#8a7a6e;--red:#a3122f;--red2:#7e0d23;--gold:#eaa938;--fir:#14503a}
@@ -34,8 +34,6 @@ body{background-image:radial-gradient(circle at 20% 10%,rgba(234,169,56,.10),tra
 .snow{position:absolute;inset:0;pointer-events:none}
 .snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
 main{max-width:920px;margin:auto;padding:4px 16px calc(env(safe-area-inset-bottom) + 30px)}
-.al-grid{columns:2 160px}
-@media (min-width:700px){.al-grid{columns:3 200px}}
 footer{text-align:center;color:var(--muted);font-size:14px;padding:20px 16px calc(env(safe-area-inset-bottom) + 30px)}
 footer b{display:block;font:800 22px "Grenze Gotisch",Georgia,serif;color:var(--red2)}
 @keyframes fall{to{transform:translate(var(--dx),330px)}}
@@ -75,7 +73,7 @@ footer b{display:block;font:800 22px "Grenze Gotisch",Georgia,serif;color:var(--
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getFirestore, collection, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
-import { renderGrid, lightbox, wireGrid, sortPhotos, readFull } from "./album-ui.js?v=11";
+import { renderGrid, lightbox, wireGrid, sortPhotos, readFull } from "./album-ui.js?v=12";
 
 const $ = s => document.querySelector(s);
 $("#snow").innerHTML = Array.from({ length: 26 }, (_, i) => `<i style="left:${(i * 3.9 + 2) % 100}%;width:${3 + i % 4}px;height:${3 + i % 4}px;animation-duration:${6 + i % 5 * 1.7}s;animation-delay:-${(i * 0.9) % 8}s;--dx:${(i % 2 ? 1 : -1) * (10 + i % 3 * 12)}px"></i>`).join("");

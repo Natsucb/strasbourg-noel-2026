@@ -4,6 +4,7 @@
 export const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
 const DAYF = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+const HOURF = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit" });
 const WHENF = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 const ROT = [-1.6, 1.2, -0.7, 1.8, -1.2, 0.6, 1.4, -1.9];
 const safe = u => typeof u === "string" && u.startsWith("data:image/") ? u : "";
@@ -19,7 +20,7 @@ export function renderGrid(el, photos, emptyHtml){
     if (d !== day) { if (day) html += "</div>"; day = d; html += `<h3 class="al-day"><span>${esc(cap1(d))}</span></h3><div class="al-grid">`; }
     html += `<button class="al-ph" data-ph="${esc(p.id)}" style="--r:${ROT[i++ % ROT.length]}deg">`
       + `<img src="${safe(p.thumb)}" alt="${esc(p.cap || "Photo du séjour")}" width="${+p.w || 4}" height="${+p.h || 3}" loading="lazy" decoding="async">`
-      + `<span class="cap${p.cap ? "" : " none"}">${esc(p.cap || "")}</span>${p.by ? `<small>${esc(p.by)}</small>` : ""}</button>`;
+      + `<span class="cap${p.cap ? "" : " none"}">${esc(p.cap || "")}</span><small>${[p.taken ? HOURF.format(new Date(p.taken)) : "", esc(p.by || "")].filter(Boolean).join(" · ")}</small></button>`;
   }
   el.innerHTML = html + "</div>";
 }

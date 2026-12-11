@@ -45,7 +45,7 @@ async function albumKey(){
 async function connect(){
   if (unsub) return;
   state("Ouverture de l'album…", true);
-  try { key = await albumKey(); }
+  try { key = await albumKey(); allAlbums(key); }
   catch (e) {
     state("Album indisponible pour l'instant (pas de réseau, ou règles Firebase à mettre à jour).", true);
     if (!retry) { retry = () => { window.removeEventListener("online", retry); retry = null; connect(); }; window.addEventListener("online", retry); }
@@ -196,6 +196,15 @@ async function upload(){
   closePicker();
   if (ok) ctx.toast(`${ok > 1 ? ok + " photos ajoutées" : "Photo ajoutée"} aux souvenirs.${bad ? ` ${bad} n'a pas pu être lue.` : ""}`);
   else ctx.toast("Ces photos n'ont pas pu être lues (format non pris en charge ?).");
+}
+
+// ---------- Tous les albums de la famille (consultation, sur le site du ski) ----------
+async function allAlbums(k){
+  const a = $("#allVoy"); if (!a) return;
+  let ski = "";
+  try { const s = await getDoc(doc(ctx.db, "config", "album-ski")); ski = s.exists() ? s.data().key || "" : ""; } catch (e) {}
+  a.href = `https://natsucb.github.io/ski-2026/album.html#v=all&strasbourg=${k}${ski ? "&ski=" + ski : ""}`;
+  a.hidden = false;
 }
 
 // ---------- Partager l'album ----------

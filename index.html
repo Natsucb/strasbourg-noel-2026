@@ -105,6 +105,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .allvoy span{font-size:24px;flex:none}
 .allvoy b{flex:1;font-size:16px;line-height:1.2}
 .allvoy small{display:block;font-weight:600;font-size:13px;opacity:.85;margin-top:2px}
+.allvoy[hidden]{display:none}
 .allvoy svg{width:20px;height:20px;flex:none;color:#fff}
 .sync.off{color:#9a5b00}
 .days{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
@@ -399,7 +400,7 @@ html.lock #gate{position:fixed;inset:0;z-index:5000;display:grid;place-items:cen
   <section id="v-souvenirs" class="wrap" hidden>
     <h2>Nos souvenirs</h2>
     <p class="small">L'album photo de la famille : chacun peut y ajouter ses photos du séjour, avec une légende s'il le veut. Tout le monde les voit aussitôt. « Partager l'album » envoie un lien vers une jolie page avec juste les photos, qui se met à jour en direct, sans mot de passe.</p>
-    <a class="allvoy" href="https://natsucb.github.io/ski-2026/#souvenirs" target="_blank" rel="noopener"><span>⛷️🎄</span><b>Tous nos voyages en souvenirs<small>Le ski, Strasbourg… toutes nos photos au même endroit</small></b><svg><use href="#i-ext"/></svg></a>
+    <a class="allvoy" id="allVoy" hidden target="_blank" rel="noopener"><span>⛷️🎄</span><b>Tous les albums de la famille<small>Le ski, Strasbourg… à regarder (ajouts sur le site de chaque voyage)</small></b><svg><use href="#i-ext"/></svg></a>
     <div class="albbar">
       <label class="btn go addph"><svg><use href="#i-photo"/></svg>Ajouter des photos<input type="file" id="albFile" accept="image/*" multiple></label>
       <button class="btn" id="albShare"><svg><use href="#i-ext"/></svg>Partager l'album</button>
@@ -1142,6 +1143,6 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
 }).catch(() => {});
 }
 </script>
-<script type="module" src="famille.js?v=13"></script>
+<script type="module" src="famille.js?v=14"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 // Mot de passe d'accès, partage de position, planning commun et album souvenir entre nous 4.
 // Firebase : un compte « famille » commun (Authentication) et deux collections
 // Firestore, « positions » et « planning », lisibles seulement une fois connecté.
-import { startAlbum, stopAlbum } from "./souvenirs.js?v=11";
+import { startAlbum, stopAlbum } from "./souvenirs.js?v=14";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { getFirestore, initializeFirestore, persistentLocalCache, collection, doc, setDoc, deleteDoc, onSnapshot, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";

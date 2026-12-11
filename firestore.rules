@@ -1,8 +1,9 @@
 rules_version = '2';
 // À coller dans Firebase › Firestore › Règles (projet strasbourg-noel), à la place des règles actuelles.
 // Elles gardent tout ce qu'il faut pour le site de Strasbourg et ajoutent le ski + la page de tous les souvenirs.
-//  - compte « famille » (Strasbourg) : tout, comme avant ;
-//  - compte « ski » : menus du ski, et souvenirs de tous les voyages.
+//  - compte « famille » (site de Strasbourg) : positions, planning, album de Strasbourg ;
+//  - compte « ski » (site du ski) : menus, courses, album du ski ;
+//  - chacun voit les albums de l'autre en consultation seulement.
 service cloud.firestore {
   match /databases/{database}/documents {
     function famille() { return request.auth != null && request.auth.token.email == 'famille@strasbourg-noel.local'; }
@@ -28,8 +29,8 @@ service cloud.firestore {
 
     // ---------- Ski : un document par repas (d19-midi … d24-soir) ----------
     match /ski_repas/{id} {
-      allow read: if voyageur();
-      allow create, update: if voyageur() && id.matches('d(19|2[0-4])-(midi|soir)')
+      allow read: if ski();
+      allow create, update: if ski() && id.matches('d(19|2[0-4])-(midi|soir)')
         && request.resource.data.keys().hasOnly(['who', 'dish', 'recipe', 'link', 'n', 'off', 'by', 't'])
         && txt(request.resource.data, 'dish', 120) && txt(request.resource.data, 'recipe', 5000)
         && txt(request.resource.data, 'link', 400) && txt(request.resource.data, 'by', 20)
@@ -39,8 +40,9 @@ service cloud.firestore {
     }
     // ---------- Ski : un document par article de courses ----------
     match /ski_courses/{id} {
-      allow read, delete: if voyageur();
-      allow create, update: if voyageur() && request.resource.data.keys().hasOnly(['meal', 'text', 'qty', 'ok', 'o', 'by'])
+      allow read, delete: if ski();
+      allow create, update: if ski() && request.resource.data.keys().hasOnly(['meal', 'text', 'qty', 'ok', 'o', 'by', 'page'])
+        && txt(request.resource.data, 'page', 40)
         && request.resource.data.meal is string && request.resource.data.meal.matches('d(19|2[0-4])-(midi|soir)|divers')
         && request.resource.data.text is string && request.resource.data.text.size() <= 120
         && request.resource.data.qty is string && request.resource.data.qty.size() <= 30
@@ -48,29 +50,42 @@ service cloud.firestore {
         && request.resource.data.by is string && request.resource.data.by.size() <= 20;
     }
 
-    // ---------- Souvenirs de tous les voyages ----------
-    // config/album (Strasbourg), config/album-ski… : la clé secrète de chaque album, lisible une fois connecté.
-    // Ceux qui ont le lien de partage (qui contient la clé) voient les photos sans se connecter.
-    match /config/{album} {
+    // ---------- Ski : une page de courses par personne ----------
+    match /ski_pages/{id} {
+      allow read, delete: if ski();
+      allow create, update: if ski() && request.resource.data.keys().hasOnly(['name', 'o', 'by'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20
+        && request.resource.data.o is number && txt(request.resource.data, 'by', 20);
+    }
+
+    // ---------- Souvenirs ----------
+    // config/album (Strasbourg) et config/album-ski : la clé de chaque album.
+    // Chaque site lit les clés de tous les albums (pour les montrer en consultation),
+    // mais ne crée et ne modifie que le sien : famille → Strasbourg, ski → ski.
+    // Ceux qui ont un lien de partage (qui contient les clés) voient les photos sans se connecter.
+    function cle(nom) { return get(/databases/$(database)/documents/config/$(nom)).data.key; }
+    function monAlbum(album) { return (famille() && album == cle('album')) || (ski() && album == cle('album-ski')); }
+    match /config/{nom} {
       allow read: if voyageur();
-      allow create: if voyageur() && album.matches('album(-[a-z0-9]+)?') && request.resource.data.keys().hasOnly(['key']) && request.resource.data.key is string && request.resource.data.key.size() >= 20;
+      allow create: if ((famille() && nom == 'album') || (ski() && nom == 'album-ski'))
+        && request.resource.data.keys().hasOnly(['key']) && request.resource.data.key is string && request.resource.data.key.size() >= 20;
     }
     match /albums/{album}/photos/{id} {
       allow read: if true;
-      allow delete: if voyageur();
-      allow create: if voyageur() && request.resource.data.keys().hasOnly(['thumb', 'cap', 'by', 'taken', 't', 'w', 'h'])
+      allow delete: if monAlbum(album);
+      allow create: if monAlbum(album) && request.resource.data.keys().hasOnly(['thumb', 'cap', 'by', 'taken', 't', 'w', 'h'])
         && request.resource.data.thumb is string && request.resource.data.thumb.size() < 150000
         && request.resource.data.cap is string && request.resource.data.cap.size() <= 300
         && request.resource.data.by is string && request.resource.data.by.size() <= 20
         && request.resource.data.taken is number && request.resource.data.t is number
         && request.resource.data.w is number && request.resource.data.h is number;
-      allow update: if voyageur() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cap'])
+      allow update: if monAlbum(album) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cap'])
         && request.resource.data.cap is string && request.resource.data.cap.size() <= 300;
     }
     match /albums/{album}/full/{id} {
       allow get: if true;
-      allow delete: if voyageur();
-      allow create: if voyageur() && request.resource.data.keys().hasOnly(['data', 'type', 'n'])
+      allow delete: if monAlbum(album);
+      allow create: if monAlbum(album) && request.resource.data.keys().hasOnly(['data', 'type', 'n'])
         && (request.resource.data.data is bytes || request.resource.data.data is string) && request.resource.data.data.size() < 1000000;
     }
     match /{document=**} { allow read, write: if false; }

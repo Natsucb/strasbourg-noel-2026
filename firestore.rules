@@ -1,9 +1,16 @@
 rules_version = '2';
-// Collé dans Firebase › Firestore › Règles (projet strasbourg-noel).
-// Seul le compte « famille » (connecté avec le mot de passe) peut lire ou écrire les positions, le planning et l'album.
+// À coller dans Firebase › Firestore › Règles (projet strasbourg-noel), à la place des règles actuelles.
+// Elles gardent tout ce qu'il faut pour le site de Strasbourg et ajoutent le ski + la page de tous les souvenirs.
+//  - compte « famille » (Strasbourg) : tout, comme avant ;
+//  - compte « ski » : menus du ski, et souvenirs de tous les voyages.
 service cloud.firestore {
   match /databases/{database}/documents {
     function famille() { return request.auth != null && request.auth.token.email == 'famille@strasbourg-noel.local'; }
+    function ski() { return request.auth != null && request.auth.token.email == 'ski@strasbourg-noel.local'; }
+    function voyageur() { return famille() || ski(); }
+    function txt(d, k, n) { return !(k in d) || (d[k] is string && d[k].size() <= n); }
+
+    // ---------- Strasbourg (inchangé) ----------
     match /positions/{id} {
       allow read, delete: if famille();
       allow create, update: if famille() && request.resource.data.keys().hasOnly(['name', 'lat', 'lng', 'acc', 't']) && request.resource.data.name is string && request.resource.data.name.size() <= 20 && request.resource.data.lat is number && request.resource.data.lng is number;
@@ -18,29 +25,52 @@ service cloud.firestore {
         && request.resource.data.ok is bool && request.resource.data.o is number
         && request.resource.data.by is string && request.resource.data.by.size() <= 20;
     }
-    // Album souvenir : la clé secrète n'est lisible que par la famille ; ceux qui ont
-    // le lien de partage (qui contient la clé) peuvent voir les photos, sans se connecter.
-    match /config/album {
-      allow read: if famille();
-      allow create: if famille() && request.resource.data.keys().hasOnly(['key']) && request.resource.data.key is string && request.resource.data.key.size() >= 20;
+
+    // ---------- Ski : un document par repas (d19-midi … d24-soir) ----------
+    match /ski_repas/{id} {
+      allow read: if voyageur();
+      allow create, update: if voyageur() && id.matches('d(19|2[0-4])-(midi|soir)')
+        && request.resource.data.keys().hasOnly(['who', 'dish', 'recipe', 'link', 'n', 'off', 'by', 't'])
+        && txt(request.resource.data, 'dish', 120) && txt(request.resource.data, 'recipe', 5000)
+        && txt(request.resource.data, 'link', 400) && txt(request.resource.data, 'by', 20)
+        && (!('who' in request.resource.data) || (request.resource.data.who is list && request.resource.data.who.size() <= 15))
+        && (!('n' in request.resource.data) || request.resource.data.n is number)
+        && (!('off' in request.resource.data) || request.resource.data.off is bool);
+    }
+    // ---------- Ski : un document par article de courses ----------
+    match /ski_courses/{id} {
+      allow read, delete: if voyageur();
+      allow create, update: if voyageur() && request.resource.data.keys().hasOnly(['meal', 'text', 'qty', 'ok', 'o', 'by'])
+        && request.resource.data.meal is string && request.resource.data.meal.matches('d(19|2[0-4])-(midi|soir)|divers')
+        && request.resource.data.text is string && request.resource.data.text.size() <= 120
+        && request.resource.data.qty is string && request.resource.data.qty.size() <= 30
+        && request.resource.data.ok is bool && request.resource.data.o is number
+        && request.resource.data.by is string && request.resource.data.by.size() <= 20;
+    }
+
+    // ---------- Souvenirs de tous les voyages ----------
+    // config/album (Strasbourg), config/album-ski… : la clé secrète de chaque album, lisible une fois connecté.
+    // Ceux qui ont le lien de partage (qui contient la clé) voient les photos sans se connecter.
+    match /config/{album} {
+      allow read: if voyageur();
+      allow create: if voyageur() && album.matches('album(-[a-z0-9]+)?') && request.resource.data.keys().hasOnly(['key']) && request.resource.data.key is string && request.resource.data.key.size() >= 20;
     }
     match /albums/{album}/photos/{id} {
       allow read: if true;
-      allow delete: if famille();
-      allow create: if famille() && request.resource.data.keys().hasOnly(['thumb', 'cap', 'by', 'taken', 't', 'w', 'h'])
+      allow delete: if voyageur();
+      allow create: if voyageur() && request.resource.data.keys().hasOnly(['thumb', 'cap', 'by', 'taken', 't', 'w', 'h'])
         && request.resource.data.thumb is string && request.resource.data.thumb.size() < 150000
         && request.resource.data.cap is string && request.resource.data.cap.size() <= 300
         && request.resource.data.by is string && request.resource.data.by.size() <= 20
         && request.resource.data.taken is number && request.resource.data.t is number
         && request.resource.data.w is number && request.resource.data.h is number;
-      allow update: if famille() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cap'])
+      allow update: if voyageur() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cap'])
         && request.resource.data.cap is string && request.resource.data.cap.size() <= 300;
     }
     match /albums/{album}/full/{id} {
       allow get: if true;
-      allow delete: if famille();
-      // photo en grand : octets bruts (ou texte pour les anciennes), moins de 1 Mo par morceau
-      allow create: if famille() && request.resource.data.keys().hasOnly(['data', 'type', 'n'])
+      allow delete: if voyageur();
+      allow create: if voyageur() && request.resource.data.keys().hasOnly(['data', 'type', 'n'])
         && (request.resource.data.data is bytes || request.resource.data.data is string) && request.resource.data.data.size() < 1000000;
     }
     match /{document=**} { allow read, write: if false; }
